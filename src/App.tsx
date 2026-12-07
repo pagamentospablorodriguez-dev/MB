@@ -432,7 +432,7 @@ function AppPromo({ onContinue }: { onContinue: () => void }) { return <section 
 
 function CompleteScreen({ onRestart }: { onRestart: () => void }) { return <section className="complete-screen view-enter"><LanguagePill /><div className="complete-card"><span className="complete-mark"><Check size={34} /></span><h1>Seu plano personalizado está pronto!</h1><p>Suas respostas ajudam a montar uma jornada de Tai Chi na Cadeira feita para você.</p><ContinueButton onClick={onRestart} /></div></section>; }
 function LegalFooter() { return <footer className="quiz-footer">
-  <p className="copyright">Copyright © 2026 Muscle Monster. Todos os direitos reservados.</p></footer>; }
+  <p className="copyright">Copyright © 2026 Tai Chi Vital. Todos os direitos reservados.</p></footer>; }
 
 function LevelBar({ active }: { active: number }) {
   return <div className="compare-level-bar">{[0, 1, 2, 3, 4].map((index) => <span key={index} style={{ opacity: index < active ? 1 : 0.3 }} />)}</div>;
@@ -667,7 +667,7 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
       <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
     </div>
 
-    <p className="purchase-copyright">Copyright © 2026 Muscle Monster. Todos os direitos reservados.</p>
+    <p className="purchase-copyright">Copyright © 2026 Tai Chi Vital. Todos os direitos reservados.</p>
 
     {spinOpen && <SpinWheelModal phase={spinPhase} rotation={rotation} onSpin={spin} onClose={applyDiscount} />}
     {checkoutOpen && <CheckoutModal plan={selectedPlan} discount={discount} onClose={() => setCheckoutOpen(false)} />}
