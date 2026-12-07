@@ -7,7 +7,7 @@ type Screen =
   | 'age' | 'gender' | 'gender-proof' | 'welcome' | 'goal' | 'tried' | 'tried-yes' | 'tried-no'
   | 'body-type' | 'target-zones' | 'chair-intro' | 'best-shape' | 'bends' | 'activity' | 'ai-intro'
   | 'focus' | 'sleep' | 'diets' | 'height' | 'weight' | 'dream-weight' | 'age-input' | 'goal-now'
-  | 'profile-summary' | 'occasion' | 'event-date' | 'plan' | 'analyzing' | 'app-promo' | 'complete';
+  | 'profile-summary' | 'occasion' | 'event-date' | 'plan' | 'analyzing' | 'app-promo' | 'purchase' | 'complete';
 
 type ImageOption = { label: string; image: string; subtitle?: string };
 type ZoneId = 'armsShoulders' | 'chest' | 'abs' | 'back' | 'glutes' | 'legs';
@@ -162,6 +162,114 @@ const bmiMessages: Record<BmiCategory, string> = {
   normal: 'De acordo com a OMS, manter um IMC normal está ligado a uma vida mais longa e a uma melhor saúde geral. Continue assim!',
   overweight: 'De acordo com o CDC, estar acima do peso aumenta o risco de doenças cardiovasculares. Você pode focar em um gerenciamento saudável do peso.',
 };
+
+// ===== Purchase page assets =====
+const purchaseLogoImage = 'https://video.musclemonster.fit/webfunnel/a5/de/a5deb26627f1ea47f9c3af1a6e40b995.png';
+const compareArrowImage = 'https://dailyyogaappimage.dailyyoga.com/71/79/7179dc0690655f914f8d2b205b09a651.png';
+const targetWeightIcon = 'https://dailyyogaappimage.dailyyoga.com/4e/07/4e070d65bbfb45b6fbc1329cb023e308.webp';
+const startingLevelIcon = 'https://dailyyogaappimage.dailyyoga.com/07/a2/07a2ba6765ccaa410f43594877343381.webp';
+const guaranteeBadgeImage = 'https://dailyyogaappimage.dailyyoga.com/75/58/7558a61b2e3ac4cb0065409ebcb69f31.webp';
+const safePaymentImage = 'https://dailyyogaappimage.dailyyoga.com/40/88/4088513dbd44655f4ffd384fb5935754.webp';
+const moneyBackImage = 'https://dailyyogaappimage.dailyyoga.com/a8/dc/a8dc01451f7374a23bb6c5866deee8cb.png';
+const storyStarsImage = 'https://dailyyogaappimage.dailyyoga.com/56/2d/562d88940f26341cfb559cf622f47f9d.png';
+const storyUserImage = 'https://dailyyogaappimage.dailyyoga.com/ea/43/ea4341eb9f3c712a51ad210a1a117952.webp';
+const wheelPointerImage = 'https://dailyyogaappimage.dailyyoga.com/05/24/0524aa3f5cbd3315acb57d3aa4717b0a.webp';
+const wheelFaceImage = 'https://dailyyogaappimage.dailyyoga.com/76/c9/76c9a0ea549df0a503cc667fcb5feba3.webp';
+const wheelGlowImage = 'https://dailyyogaappimage.dailyyoga.com/3d/e8/3de8c9069a7e97913a291790767e50c0.png';
+const wheatLeftImage = 'https://dailyyogaappimage.dailyyoga.com/1b/38/1b385ffa1b50578e54fefb54b53193b6.webp';
+const wheatRightImage = 'https://dailyyogaappimage.dailyyoga.com/ad/fd/adfd4e59646d91b1c9630717bf198427.webp';
+const starsCardImage = 'https://dailyyogaappimage.dailyyoga.com/6f/6a/6f6a27149a7556e3feb97a3b5bf1d804.webp';
+const appStoreImage = 'https://dailyyogaappimage.dailyyoga.com/df/2f/df2f84cb57bfd4a6dd1ef737ce76fea8.webp';
+const googlePlayImage = 'https://dailyyogaappimage.dailyyoga.com/49/34/4934bd728087c117563ae759f9a8aacb.webp';
+const platformIconImage = 'https://dailyyogaappimage.dailyyoga.com/ae/0a/ae0aa60228d3906d7d8807ef1e372619.webp';
+const platformImage = 'https://dailyyogaappimage.dailyyoga.com/8b/e3/8be3827ee4e08bb2e39ca703157731ac.png';
+const weeklyImage = 'https://video.musclemonster.fit/webfunnel/2a/0b/2a0b3c12708b7e121086d44e2eca40aa.webp';
+const reviewAvatar1 = 'https://dailyyogaappimage.dailyyoga.com/45/a9/45a91308bf489d69e15001a09a727bdd.webp';
+const reviewAvatar2 = 'https://dailyyogaappimage.dailyyoga.com/1a/bc/1abcc6263473512696ffc94f8be4bdbb.webp';
+const reviewSourceImage = 'https://dailyyogaappimage.dailyyoga.com/ec/ab/ecaba746c4ceb71752002e70e124fa2f.webp';
+
+const nowGoalImages: Record<Gender, { now: string; goal: string; fatNow: string; fatGoal: string }> = {
+  male: {
+    now: 'https://video.musclemonster.fit/webfunnel/4b/9a/4b9acb3e724278a060951b88a293ad54.webp',
+    goal: 'https://video.musclemonster.fit/webfunnel/0e/8f/0e8fcde24e349656c64916a946fdd844.webp',
+    fatNow: '12–24%', fatGoal: '8–12%',
+  },
+  female: {
+    now: 'https://video.musclemonster.fit/webfunnel/15/35/15353c137a6ede9933706e048b65459d.webp',
+    goal: 'https://video.musclemonster.fit/webfunnel/e1/ab/e1aba100ba51a01bbbb16887532a5a85.webp',
+    fatNow: '24–32%', fatGoal: '18–24%',
+  },
+};
+
+const appSliderImages = [
+  'https://video.musclemonster.fit/webfunnel/7f/b9/7fb9a57bd1545896e24e0161841fcc0c.webp',
+  'https://video.musclemonster.fit/webfunnel/d9/63/d963927efe4aee57bb15018aefbf1689.webp',
+  'https://video.musclemonster.fit/webfunnel/a4/45/a445eb82be14711611c499ecd274ca3e.webp',
+  'https://video.musclemonster.fit/webfunnel/00/8f/008f182c7b9d27e7a0ebcb710a2cc038.webp',
+  'https://video.musclemonster.fit/webfunnel/21/b9/21b9186b9af5c61d0c211f857072cc49.png',
+];
+
+type Story = { before: string; after: string; short: string; date: string; user: string; long: string };
+const successStories: Story[] = [
+  {
+    before: 'https://dailyyogaappimage.dailyyoga.com/9e/fe/9efe0d4dc17f216c30803685c024c48b.png',
+    after: 'https://dailyyogaappimage.dailyyoga.com/19/23/1923c0429172db175f9c5a704ce197b0.png',
+    short: 'Adeus rigidez', date: '16 de out.', user: 'Sarah',
+    long: 'A rigidez matinal nas articulações durava horas. Depois de 1 mês de rotinas na cadeira pela manhã, já estou jardimando sem dor às 9h. As modificações em vídeo para artrite salvam vidas.',
+  },
+  {
+    before: 'https://video.musclemonster.fit/webfunnel/76/24/762403cc0e1401ea25c97da80b5a3101.webp',
+    after: 'https://video.musclemonster.fit/webfunnel/90/0a/900aeb72a005c23f1747581d87934259.webp',
+    short: 'Mágica de energia', date: '30 de nov.', user: 'Emily',
+    long: 'Como cuidadora com agenda cheia, faço sessões de 15 minutos, mas minha postura e resistência melhoraram muito. Agora consigo acompanhar meu marido nas caminhadas – já estamos planejando uma trilha.',
+  },
+  {
+    before: 'https://video.musclemonster.fit/webfunnel/e8/c0/e8c08eab9729dad9a84775b02a23ea1b.webp',
+    after: 'https://video.musclemonster.fit/webfunnel/37/c8/37c82406f05915039ffdcc4026eca2bd.webp',
+    short: 'Mais definido, forte e sem dor', date: '1º de dez.', user: 'Tom',
+    long: 'Aos 45 anos, tentar perder gordura e ganhar músculos sempre vinha com dores na lombar. Depois de 3 semanas nesse programa, eliminei a gordura teimosa, minha força está subindo e a dor nas costas sumiu completamente.',
+  },
+];
+
+const faqItems = [
+  { question: 'Como meu plano é criado?', answer: 'Usamos as respostas que você forneceu e nossos algoritmos exclusivos para direcionar o programa especificamente às suas necessidades e objetivos individuais. Nossos programas são verificados por especialistas, então fique tranquilo: o seu programa vai funcionar para você.' },
+  { question: 'Como vejo o meu programa?', answer: 'Cada plano é personalizado e nossos especialistas em fitness trabalham duro para garantir que você vai amá-los. Normalmente leva algumas horas até que o acesso ao seu plano seja liberado por e-mail.' },
+  { question: 'Quais são os requisitos de dispositivo?', answer: 'Para acessar e usar o seu plano, você precisa de um smartphone com sistema iOS (14.0 ou posterior) ou Android (8.0 ou posterior).' },
+];
+
+const lovePlanReviews = [
+  {
+    avatar: reviewAvatar1, nick: 'kicsicirpi',
+    text: 'Já tentei incontáveis programas de treino, mas nenhum deixou se exercitar tão fácil e prazeroso. As rotinas na cadeira são tão bem feitas – desafiadoras, mas nunca dolorosas. Minhas articulações agradecem todos os dias!',
+  },
+  {
+    avatar: reviewAvatar2, nick: 'kimmi',
+    text: 'Aos 68 anos, a maioria dos apps de fitness vai rápida demais. O seu me deixa controlar o ritmo e ainda me sentir realizado. As rotinas de cardio sentado me devolveram a energia – viciada.',
+  },
+  {
+    avatar: reviewAvatar1, nick: 'stella',
+    text: 'As rotinas de 10 minutos pela manhã transformaram meus dias. Chega de "esperar o corpo aquecer" – começo cada manhã leve e pronta.',
+  },
+];
+
+const whatYouGetItems = [
+  'Um treinador dedicado guiando você em cada movimento',
+  'Mais de 360 sessões em HD com explicação detalhada',
+  'Plano de treino desenhado para os seus objetivos',
+  'Grande variedade de estilos de treino e músicas',
+  'Recursos bônus gratuitos: comunidade fitness, dicas de saúde e receitas',
+];
+
+type PurchasePlan = { id: string; name: string; full: number; discounted: number; days: number; popular?: boolean };
+const purchasePlans: PurchasePlan[] = [
+  { id: 'trial', name: 'TESTE DE 7 DIAS', full: 19.96, discounted: 4.99, days: 7 },
+  { id: '4week', name: 'PLANO DE 4 SEMANAS', full: 49.95, discounted: 9.99, days: 28, popular: true },
+  { id: '3month', name: 'PLANO DE 3 MESES', full: 79.13, discounted: 18.99, days: 90 },
+];
+
+const formatBRL = (value: number) => `R$${value.toFixed(2).replace('.', ',')}`;
+const padTwo = (value: number) => String(value).padStart(2, '0');
+const padThree = (value: number) => String(value).padStart(3, '0');
 
 function Header({ menuOpen, onMenuToggle, showBack, onBack, progress }: { menuOpen: boolean; onMenuToggle: () => void; showBack: boolean; onBack: () => void; progress?: number }) {
   return <>
@@ -325,6 +433,246 @@ function AppPromo({ onContinue }: { onContinue: () => void }) { return <section 
 function CompleteScreen({ onRestart }: { onRestart: () => void }) { return <section className="complete-screen view-enter"><LanguagePill /><div className="complete-card"><span className="complete-mark"><Check size={34} /></span><h1>Seu plano personalizado está pronto!</h1><p>Suas respostas ajudam a montar uma jornada de Tai Chi na Cadeira feita para você.</p><ContinueButton onClick={onRestart} /></div></section>; }
 function LegalFooter() { return <footer className="quiz-footer"><p className="consent"><span className="consent-box"><Check size={12} strokeWidth={2.4} /></span><span>Ao continuar, você concorda com os nossos <a href="#termos">Termos de Uso</a> e <a href="#privacidade">Política de Privacidade</a>.</span></p><p className="review-copy">Leia antes de continuar</p><p className="copyright">Copyright © 2026 Muscle Monster. Todos os direitos reservados.</p></footer>; }
 
+function LevelBar({ active }: { active: number }) {
+  return <div className="compare-level-bar">{[0, 1, 2, 3, 4].map((index) => <span key={index} style={{ opacity: index < active ? 1 : 0.3 }} />)}</div>;
+}
+
+function SpinWheelModal({ phase, rotation, onSpin, onClose }: { phase: 'spinning' | 'won'; rotation: number; onSpin: () => void; onClose: () => void }) {
+  return <div className="spin-overlay" role="dialog" aria-modal="true" aria-label="Roleta de desconto">
+    <div className="spin-modal">
+      <button className="spin-close" type="button" aria-label="Fechar" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+      {phase === 'spinning'
+        ? <>
+          <h2>Gire e ganhe um <span>Desconto Extra</span> de até 80%</h2>
+          <div className="spin-wheel-wrap">
+            <img className="spin-glow" src={wheelGlowImage} alt="" aria-hidden="true" />
+            <img className="spin-wheel" src={wheelFaceImage} alt="Roleta de descontos" style={{ transform: `rotate(${rotation}deg)` }} />
+            <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
+          </div>
+          <button className="spin-button" type="button" onClick={onSpin} disabled>GIRANDO...</button>
+        </>
+        : <>
+          <h2 className="spin-won-title">Parabéns! 🎉</h2>
+          <p className="spin-won-text">Você ganhou o <span>Maior Desconto Extra</span> 80%!</p>
+          <div className="spin-wheel-wrap spin-wheel-wrap--won">
+            <img className="spin-glow" src={wheelGlowImage} alt="" aria-hidden="true" />
+            <img className="spin-wheel" src={wheelFaceImage} alt="Roleta de descontos" style={{ transform: `rotate(${rotation}deg)` }} />
+            <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
+          </div>
+          <button className="spin-button" type="button" onClick={onClose}>ENTENDI</button>
+        </>}
+    </div>
+  </div>;
+}
+
+function CheckoutModal({ plan, discount, onClose }: { plan: PurchasePlan; discount: number; onClose: () => void }) {
+  const price = discount > 0 ? plan.discounted : plan.full;
+  const saved = plan.full - price;
+  const period = plan.id === 'trial' ? 'por 7 dias' : plan.id === '4week' ? 'por 4 semanas' : 'por 3 meses';
+  return <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label="Finalizar compra">
+    <div className="checkout-modal">
+      <button className="spin-close" type="button" aria-label="Fechar" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
+      <h2>Finalizar compra</h2>
+      <div className="checkout-rows">
+        <div className="checkout-row"><span>Plano regular {plan.name.toLowerCase()}</span><strong>{formatBRL(plan.full)}</strong></div>
+        {discount > 0 && <div className="checkout-row"><span>Desconto promocional de {discount}%</span><strong className="checkout-discount">-{formatBRL(saved)}</strong></div>}
+        <div className="checkout-row"><span>Guia de Alongamento Pós-Treino</span><strong className="checkout-free">GRÁTIS</strong></div>
+        <div className="checkout-divider" />
+        <div className="checkout-row checkout-total"><span>Total hoje:</span><strong>{formatBRL(price)} <small>{period}</small></strong></div>
+        {discount > 0 && <p className="checkout-saved">🔥 Você acabou de economizar {formatBRL(saved)} ({discount}% off)</p>}
+      </div>
+      <p className="checkout-security">✓ Todas as transações são seguras e criptografadas</p>
+      <div className="checkout-method checkout-method--active"><span className="checkout-method-dot" />Pagamento em um clique</div>
+      <div className="checkout-method"><span className="checkout-method-dot" />Cartão de crédito<span className="checkout-brands">VISA · MASTERCARD · AMEX</span></div>
+      <button className="checkout-button" type="button" onClick={onClose}>CONTINUAR</button>
+    </div>
+  </div>;
+}
+
+function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; activity: string; targetWeight: string }) {
+  const [discount, setDiscount] = useState(0);
+  const [spinOpen, setSpinOpen] = useState(false);
+  const [spinPhase, setSpinPhase] = useState<'spinning' | 'won'>('spinning');
+  const [rotation, setRotation] = useState(0);
+  const [selectedPlanId, setSelectedPlanId] = useState('4week');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [headerSeconds, setHeaderSeconds] = useState(9 * 60 + 33);
+  const [bannerMs, setBannerMs] = useState(9 * 60 * 1000 + 33 * 1000 + 405);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSpinOpen(true), 2000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+  useEffect(() => {
+    const interval = window.setInterval(() => setHeaderSeconds((current) => (current > 0 ? current - 1 : 9 * 60 + 33)), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+  useEffect(() => {
+    const interval = window.setInterval(() => setBannerMs((current) => (current > 0 ? current - 7 : 9 * 60 * 1000 + 33 * 1000 + 405)), 70);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const spin = () => {
+    setSpinPhase('spinning');
+    setRotation((current) => current + 1980);
+    window.setTimeout(() => setSpinPhase('won'), 4400);
+  };
+  const applyDiscount = () => { setDiscount(80); setSpinOpen(false); };
+
+  const selectedPlan = purchasePlans.find((plan) => plan.id === selectedPlanId) ?? purchasePlans[1];
+  const images = nowGoalImages[gender];
+  const bannerMinutes = Math.floor(bannerMs / 60000);
+  const bannerSeconds = Math.floor((bannerMs % 60000) / 1000);
+  const bannerMilliseconds = bannerMs % 1000;
+  const activityLabel = activity || 'Levemente ativo';
+  const targetLabel = targetWeight ? `${targetWeight} kg` : '66 kg';
+
+  return <section className="purchase-screen view-enter">
+    <div className="purchase-marquee" aria-hidden="true"><div className="purchase-marquee-track">{Array.from({ length: 24 }, (_, index) => <span key={index}>⚡️Oferta Relâmpago</span>)}</div></div>
+    <header className="purchase-header">
+      <img className="purchase-logo" src={purchaseLogoImage} alt="Muscle Monster" />
+      <div className="purchase-countdown"><span>{discount > 0 ? '80% de desconto reservado para:' : 'Oferta reservada para:'}</span><strong>{padTwo(Math.floor(headerSeconds / 60))}<i>:</i>{padTwo(headerSeconds % 60)}</strong></div>
+      <button className="purchase-cta" type="button" onClick={() => setCheckoutOpen(true)}>PEGAR MEU PLANO</button>
+    </header>
+
+    <div className="purchase-compare">
+      <div className="purchase-compare-card">
+        <div className="purchase-compare-labels"><span>Agora</span><span>Seu Objetivo</span></div>
+        <div className="purchase-compare-people">
+          <span className="purchase-compare-arrow" style={{ backgroundImage: `url(${compareArrowImage})` }} aria-hidden="true" />
+          <div><img className="slide-in-left" src={images.now} alt="Você agora" /></div>
+          <div><img className="slide-in-right" src={images.goal} alt="Seu objetivo" /></div>
+        </div>
+      </div>
+      <div className="purchase-bodyfat">
+        <div className="purchase-bodyfat-item">
+          <small>Gordura corporal</small><strong>{images.fatNow}</strong><span className="purchase-bodyfat-line" /><small>Nível</small><LevelBar active={3} />
+        </div>
+        <span className="purchase-bodyfat-divider" aria-hidden="true" />
+        <div className="purchase-bodyfat-item">
+          <small>Gordura corporal</small><strong>{images.fatGoal}</strong><span className="purchase-bodyfat-line" /><small>Nível</small><LevelBar active={5} />
+        </div>
+      </div>
+    </div>
+
+    <div className="purchase-plan-ready">
+      <h2>Seu Plano Personalizado está Pronto!</h2>
+      <p>Com base no seu nível de intensidade atual: <strong>✅ {activityLabel}</strong></p>
+      <div className="purchase-plan-targets">
+        <div className="purchase-plan-target"><small>Peso Alvo</small><span><img src={targetWeightIcon} alt="" aria-hidden="true" />{targetLabel}</span></div>
+        <span className="purchase-plan-target-divider" aria-hidden="true" />
+        <div className="purchase-plan-target"><small>Nível Inicial</small><span><img src={startingLevelIcon} alt="" aria-hidden="true" />{activityLabel}</span></div>
+      </div>
+    </div>
+
+    {discount > 0 && <div className="purchase-coupon-banner">
+      <div className="purchase-coupon-off"><strong>{discount}%<small>off</small></strong><span>esperando por você!</span></div>
+      <span className="purchase-coupon-separator" aria-hidden="true" />
+      <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span>{padTwo(bannerMinutes)}<i>:</i>{padTwo(bannerSeconds)}<i>:</i><em>{padThree(bannerMilliseconds)}</em></span></div>
+    </div>}
+
+    <div className="purchase-sku">
+      <div className="purchase-sku-list">
+        {purchasePlans.map((plan) => {
+          const isSelected = plan.id === selectedPlanId;
+          const fullPerDay = plan.full / plan.days;
+          const discountedPerDay = plan.discounted / plan.days;
+          return <button key={plan.id} className={`purchase-sku-item${isSelected ? ' selected' : ''}${plan.popular ? ' popular' : ''}`} type="button" aria-pressed={isSelected} onClick={() => setSelectedPlanId(plan.id)}>
+            {plan.popular && <span className="purchase-sku-flag">🎉MAIS POPULAR</span>}
+            <span className="purchase-sku-circle" aria-hidden="true" />
+            <span className="purchase-sku-content">
+              <span className="purchase-sku-top"><strong>{plan.name}</strong><span className="purchase-sku-price-group">{discount > 0 ? <><s>{formatBRL(plan.full)}</s><b>{formatBRL(plan.discounted)}</b></> : <b>{formatBRL(plan.full)}</b>}</span></span>
+              <span className="purchase-sku-perday">
+                <span className="purchase-sku-perday-price">{discount > 0 ? <><s>{formatBRL(fullPerDay)}</s>{formatBRL(discountedPerDay)}</> : formatBRL(fullPerDay)}</span>
+                <small>por dia</small>
+              </span>
+            </span>
+          </button>;
+        })}
+      </div>
+      <div className="purchase-guarantee"><img src={guaranteeBadgeImage} alt="" aria-hidden="true" /><span>Garantia de Devolução de 100% do Dinheiro</span></div>
+      <button className="purchase-main-cta" type="button" onClick={() => setCheckoutOpen(true)}><span>PEGAR MEU PLANO</span><i aria-hidden="true">→</i></button>
+      <p className="purchase-tip">Para evitar qualquer interrupção, você concorda que o plano selecionado será renovado automaticamente pelo preço cheio em períodos sucessivos e você será cobrado {formatBRL(49.99)} a cada 4 semanas. Cancele quando quiser.</p>
+      <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
+    </div>
+
+    <div className="purchase-stories">
+      <h2>Nossos usuários alcançam seus objetivos</h2>
+      <div className="purchase-stories-grid">
+        {successStories.map((story) => <article className="purchase-story" key={story.short}>
+          <div className="purchase-story-media"><img src={story.before} alt="Antes" /><img src={story.after} alt="Depois" /></div>
+          <div className="purchase-story-info">
+            <header><strong>{story.short}</strong><span>{story.date}</span></header>
+            <div className="purchase-story-rate"><img src={storyStarsImage} alt="5 estrelas" /><span><img src={storyUserImage} alt="" aria-hidden="true" />- {story.user}</span></div>
+            <p>{story.long}</p>
+          </div>
+        </article>)}
+      </div>
+    </div>
+
+    <div className="purchase-faq">
+      <h2>perguntas frequentes</h2>
+      <div className="purchase-faq-list">
+        {faqItems.map((item) => <div className="purchase-faq-item" key={item.question}><span className="purchase-faq-icon" aria-hidden="true">?</span><div><strong>{item.question}</strong><p>{item.answer}</p></div></div>)}
+      </div>
+    </div>
+
+    <div className="purchase-slider">
+      <h2>Maximize seus resultados com nosso aplicativo fácil de usar</h2>
+      <div className="purchase-slider-track">
+        {appSliderImages.map((image, index) => <img key={image} src={image} alt={`Tela do aplicativo ${index + 1}`} loading="lazy" />)}
+      </div>
+      <div className="purchase-slider-dots" aria-hidden="true">{appSliderImages.map((image, index) => <span key={image} className={index === 2 ? 'active' : ''} />)}</div>
+    </div>
+
+    <div className="purchase-love">
+      <h2>Nossos usuários amam nosso plano</h2>
+      <div className="purchase-love-list">
+        {lovePlanReviews.map((review) => <div className="purchase-love-item" key={review.nick}>
+          <div className="purchase-love-info"><img src={review.avatar} alt="" aria-hidden="true" /><strong>{review.nick}</strong><img className="purchase-love-source" src={reviewSourceImage} alt="" aria-hidden="true" /></div>
+          <p>{review.text}</p>
+        </div>)}
+      </div>
+    </div>
+
+    <div className="purchase-star-nest">
+      <div className="purchase-star-header"><img src={wheatLeftImage} alt="" aria-hidden="true" /><div><strong>60+ milhões</strong><span>começaram sua jornada fitness com a gente</span></div><img src={wheatRightImage} alt="" aria-hidden="true" /></div>
+      <div className="purchase-star-card">
+        <img src={starsCardImage} alt="5 estrelas" />
+        <span className="purchase-star-divider" aria-hidden="true" />
+        <img src={appStoreImage} alt="App Store" />
+        <span className="purchase-star-divider" aria-hidden="true" />
+        <img src={googlePlayImage} alt="Google Play" />
+      </div>
+      <p>mais de 32,5 mil avaliações de 5 estrelas</p>
+    </div>
+
+    <div className="purchase-what-you-get">
+      <h2>O que você vai receber</h2>
+      <p>Nosso algoritmo de IA inteligente cria um plano de treino personalizado com base nos seus objetivos e dados pessoais.</p>
+      <div className="purchase-platform"><img src={platformIconImage} alt="" aria-hidden="true" /><span>Celular 📱 + Tablet + PC 💻 Tudo disponível</span></div>
+      <img className="purchase-platform-img" src={platformImage} alt="Plataformas disponíveis" loading="lazy" />
+      <ul className="purchase-get-list">
+        {whatYouGetItems.map((item) => <li key={item}><span className="purchase-get-check" aria-hidden="true">✓</span>{item}</li>)}
+      </ul>
+      <img className="purchase-weekly-img" src={weeklyImage} alt="Plano semanal" loading="lazy" />
+    </div>
+
+    <div className="purchase-money-back">
+      <img src={moneyBackImage} alt="Garantia de devolução" loading="lazy" />
+      <h2>Garantia de Devolução de 100% do Dinheiro</h2>
+      <p>Estamos confiantes de que nosso programa vai funcionar para você, com resultados perceptíveis em até um mês! Se você não tiver os resultados desejados e puder demonstrar que seguiu as nossas orientações, faremos o reembolso total. Consulte nossa Política de Reembolso para todos os detalhes.</p>
+      <div className="purchase-money-links"><a href="#privacidade">Política de Privacidade,</a><a href="#reembolso">Política de Reembolso,</a><a href="#termos">Termos de Serviço</a></div>
+      <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
+    </div>
+
+    <p className="purchase-copyright">Copyright © 2026 Muscle Monster. Todos os direitos reservados.</p>
+
+    {spinOpen && <SpinWheelModal phase={spinPhase} rotation={rotation} onSpin={spin} onClose={applyDiscount} />}
+    {checkoutOpen && <CheckoutModal plan={selectedPlan} discount={discount} onClose={() => setCheckoutOpen(false)} />}
+  </section>;
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>('age');
   const [gender, setGender] = useState<Gender>('female');
@@ -343,7 +691,7 @@ export default function App() {
 
   const progressByScreen: Partial<Record<Screen, number>> = { gender: 1, goal: 2, tried: 4, 'body-type': 7, 'target-zones': 10, 'best-shape': 11, bends: 12, activity: 13, focus: 15, sleep: 16, diets: 17, height: 18, weight: 19, 'dream-weight': 20, 'age-input': 21, 'goal-now': 22 };
   const goBack = () => {
-    const previous: Partial<Record<Screen, Screen>> = { gender: 'age', 'gender-proof': 'gender', welcome: 'gender-proof', goal: 'welcome', tried: 'goal', 'tried-yes': 'tried', 'tried-no': 'tried', 'body-type': triedAnswer === 'yes' ? 'tried-yes' : 'tried-no', 'target-zones': 'body-type', 'chair-intro': 'target-zones', 'best-shape': 'chair-intro', bends: 'best-shape', activity: 'bends', 'ai-intro': 'activity', focus: 'ai-intro', sleep: 'focus', diets: 'sleep', height: 'diets', weight: 'height', 'dream-weight': 'weight', 'age-input': 'dream-weight', 'goal-now': 'age-input', 'profile-summary': 'goal-now', occasion: 'profile-summary', 'event-date': 'occasion', plan: 'event-date' };
+    const previous: Partial<Record<Screen, Screen>> = { gender: 'age', 'gender-proof': 'gender', welcome: 'gender-proof', goal: 'welcome', tried: 'goal', 'tried-yes': 'tried', 'tried-no': 'tried', 'body-type': triedAnswer === 'yes' ? 'tried-yes' : 'tried-no', 'target-zones': 'body-type', 'chair-intro': 'target-zones', 'best-shape': 'chair-intro', bends: 'best-shape', activity: 'bends', 'ai-intro': 'activity', focus: 'ai-intro', sleep: 'focus', diets: 'sleep', height: 'diets', weight: 'height', 'dream-weight': 'weight', 'age-input': 'dream-weight', 'goal-now': 'age-input', 'profile-summary': 'goal-now', occasion: 'profile-summary', 'event-date': 'occasion', plan: 'event-date', 'app-promo': 'plan', purchase: 'app-promo' };
     const next = previous[screen];
     if (next) setScreen(next);
   };
@@ -357,7 +705,7 @@ export default function App() {
   };
   const toggleFocus = (label: string) => setFocus((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
   const goHome = () => { setScreen('age'); setMenuOpen(false); };
-  const hideBack = screen === 'age' || screen === 'profile-summary' || screen === 'occasion' || screen === 'event-date' || screen === 'plan' || screen === 'analyzing' || screen === 'app-promo' || screen === 'complete';
+  const hideBack = screen === 'age' || screen === 'profile-summary' || screen === 'occasion' || screen === 'event-date' || screen === 'plan' || screen === 'analyzing' || screen === 'app-promo' || screen === 'purchase' || screen === 'complete';
 
   return <main className={`quiz-page screen-${screen}`}><Header menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((open) => !open)} showBack={!hideBack} onBack={goBack} progress={progressByScreen[screen]} />{menuOpen && <MenuPanel onClose={() => setMenuOpen(false)} onHome={goHome} />}
     {screen === 'age' && <AgeScreen onSelect={(label) => { setAgeGroup(label); setScreen('gender'); }} />}
@@ -387,8 +735,9 @@ export default function App() {
     {screen === 'event-date' && <EventDateScreen value={eventDate} onChange={setEventDate} onContinue={() => setScreen('plan')} onSkip={() => setScreen('plan')} />}
     {screen === 'plan' && <PlanScreen currentWeight={weight} targetWeight={dreamWeight} eventDate={eventDate} onContinue={() => setScreen('analyzing')} />}
     {screen === 'analyzing' && <AnalyzingScreen onFinish={() => setScreen('app-promo')} />}
-    {screen === 'app-promo' && <AppPromo onContinue={() => setScreen('complete')} />}
+    {screen === 'app-promo' && <AppPromo onContinue={() => setScreen('purchase')} />}
+    {screen === 'purchase' && <PurchaseScreen gender={gender} activity={activity} targetWeight={dreamWeight} />}
     {screen === 'complete' && <CompleteScreen onRestart={goHome} />}
-    {screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date' && screen !== 'plan' && screen !== 'analyzing' && screen !== 'app-promo' && <button className="help-button" type="button" aria-label="Abrir ajuda"><CircleHelp size={18} strokeWidth={2.1} /><span>Ajuda</span></button>}
+    {screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date' && screen !== 'plan' && screen !== 'analyzing' && screen !== 'app-promo' && screen !== 'purchase' && screen !== 'complete' && <button className="help-button" type="button" aria-label="Abrir ajuda"><CircleHelp size={18} strokeWidth={2.1} /><span>Ajuda</span></button>}
   </main>;
 }
