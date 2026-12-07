@@ -30,6 +30,11 @@ type Screen =
   | 'focus'
   | 'sleep'
   | 'diets'
+  | 'height'
+  | 'weight'
+  | 'dream-weight'
+  | 'age-input'
+  | 'goal-now'
   | 'complete';
 
 type ImageOption = {
@@ -44,6 +49,8 @@ type ZoneOption = {
   id: ZoneId | 'fullBody' | 'fullBodySlimming';
   label: string;
 };
+
+type BmiCategory = 'underweight' | 'normal' | 'overweight';
 
 const ageOptions: ImageOption[] = [
   { label: '40–49 anos', image: '/3fc08c80cbdc1f88d7a8f1fcb54122b5_(1).webp' },
@@ -174,6 +181,15 @@ const aiImages: Record<Gender, string> = {
 const sleepImages: Record<Gender, string> = {
   male: 'https://video.musclemonster.fit/webfunnel/3d/3d/3d3d4712bdf87ce8f55cdef77d69a8f5.webp',
   female: 'https://video.musclemonster.fit/webfunnel/13/54/13542298415ab325fe28bee178f7ee88.webp',
+};
+
+const goalNowImage = 'https://video.musclemonster.fit/webfunnel/40/43/4043d7efffeef84519170af7bd38556d.webp';
+const thumbsUpImage = 'https://dailyyogaappimage.dailyyoga.com/25/95/259574cf942225e2648fb9731a9d93c2.webp';
+
+const bmiMessages: Record<BmiCategory, string> = {
+  underweight: 'De acordo com os NIH, estar abaixo do peso pode aumentar o risco de imunidade fraca e osteoporose. Você pode focar em melhorar a força e a vitalidade.',
+  normal: 'De acordo com a OMS, manter um IMC normal está ligado a uma vida mais longa e a uma melhor saúde geral. Continue assim!',
+  overweight: 'De acordo com o CDC, estar acima do peso aumenta o risco de doenças cardiovasculares. Você pode focar em um gerenciamento saudável do peso.',
 };
 
 function Header({
@@ -411,7 +427,7 @@ function ChoiceListScreen({ title, options, onSelect, className = '' }: { title:
   );
 }
 
-function FeatureImageQuestion({ gender, title, image, onSelect }: { gender: Gender; title: string; image: string; onSelect: (label: string) => void }) {
+function FeatureImageQuestion({ title, image, options, onSelect }: { title: string; image: string; options: ImageOption[]; onSelect: (label: string) => void }) {
   return (
     <section className="split-question view-enter">
       <LanguagePill />
@@ -419,7 +435,7 @@ function FeatureImageQuestion({ gender, title, image, onSelect }: { gender: Gend
       <div className="split-question-layout">
         <img src={image} alt="Pessoa representando a pergunta" />
         <div className="choice-list split-choice-list">
-          {(gender === 'female' ? sleepOptions : sleepOptions).map((option) => (
+          {options.map((option) => (
             <button className="choice-card" key={option.label} type="button" onClick={() => onSelect(option.label)}><span className="choice-text"><strong>{option.label}</strong></span></button>
           ))}
         </div>
@@ -444,20 +460,211 @@ function FocusScreen({ selected, onToggle, onContinue }: { selected: string[]; o
   );
 }
 
-function DietScreen({ selected, onSelect, onContinue }: { selected: string | null; onSelect: (label: string) => void; onContinue: () => void }) {
+function DietScreen({ onSelect }: { onSelect: (label: string) => void }) {
   return (
     <section className="choice-screen diet-screen view-enter">
       <LanguagePill />
       <h1>Você segue alguma destas dietas?</h1>
       <div className="choice-list">
         {diets.map((diet) => (
-          <button className={`choice-card diet-card${selected === diet.label ? ' selected' : ''}`} key={diet.label} type="button" aria-pressed={selected === diet.label} onClick={() => onSelect(diet.label)}>
+          <button className="choice-card diet-card" key={diet.label} type="button" onClick={() => onSelect(diet.label)}>
             <span className="choice-text"><strong>{diet.label}</strong><small>{diet.subtitle}</small></span>
             <img src={diet.image} alt="" aria-hidden="true" />
           </button>
         ))}
       </div>
-      <ContinueButton onClick={onContinue} disabled={!selected} />
+    </section>
+  );
+}
+
+function UnitToggle({ first, second }: { first: string; second: string }) {
+  return (
+    <div className="unit-toggle" aria-label={`Unidade em ${second}`}>
+      <span>{first}</span>
+      <strong>{second}</strong>
+    </div>
+  );
+}
+
+function MeasureInfoCard({ title, children, variant = 'info' }: { title: string; children: React.ReactNode; variant?: 'info' | 'goal' }) {
+  return (
+    <div className={`measure-info-card ${variant}`} role="status">
+      <span className="measure-info-icon"><CircleHelp size={17} strokeWidth={2.4} /></span>
+      <div><strong>{title}</strong><p>{children}</p></div>
+    </div>
+  );
+}
+
+function NumberInputScreen({
+  question,
+  unit,
+  unitToggle,
+  value,
+  onChange,
+  min,
+  max,
+  helper,
+  info,
+  children,
+  onContinue,
+  buttonAtBottom = false,
+  className = '',
+}: {
+  question: string;
+  unit: string;
+  unitToggle: [string, string];
+  value: string;
+  onChange: (value: string) => void;
+  min: number;
+  max: number;
+  helper: string;
+  info?: React.ReactNode;
+  children?: React.ReactNode;
+  onContinue: () => void;
+  buttonAtBottom?: boolean;
+  className?: string;
+}) {
+  const numeric = Number(value);
+  const isValid = value !== '' && Number.isFinite(numeric) && numeric >= min && numeric <= max;
+  return (
+    <section className={`choice-screen measure-screen ${buttonAtBottom ? 'measure-bottom-button' : ''} ${className} view-enter`}>
+      <LanguagePill />
+      <h1>{question}</h1>
+      {unitToggle[0] && <UnitToggle first={unitToggle[0]} second={unitToggle[1]} />}
+      <div className="measure-input-wrap">
+        <input
+          className="measure-input"
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          placeholder="0"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-label={question}
+        />
+        <span className="measure-unit">{unit}</span>
+      </div>
+      {helper && <p className="measure-helper">{helper}</p>}
+      {info}
+      {children}
+      <ContinueButton onClick={onContinue} disabled={!isValid} />
+    </section>
+  );
+}
+
+function HeightScreen({ height, onChange, onContinue }: { height: string; onChange: (value: string) => void; onContinue: () => void }) {
+  return (
+    <NumberInputScreen
+      question="Qual é a sua altura?"
+      unit="cm"
+      unitToggle={['FT', 'CM']}
+      value={height}
+      onChange={onChange}
+      min={90}
+      max={243}
+      helper="Insira um valor de 90 cm a 243 cm"
+      info={<MeasureInfoCard title="Calculando seu índice de massa corporal (IMC)">O IMC é uma ferramenta comum para avaliar o risco de diversos problemas de saúde.</MeasureInfoCard>}
+      onContinue={onContinue}
+    />
+  );
+}
+
+function getBmiCategory(bmi: number): BmiCategory {
+  if (bmi < 18.5) return 'underweight';
+  if (bmi < 25) return 'normal';
+  return 'overweight';
+}
+
+function BmiCard({ bmi }: { bmi: number }) {
+  const category = getBmiCategory(bmi);
+  const marker = Math.min(96, Math.max(4, ((bmi - 12) / 28) * 100));
+  const labels: Record<BmiCategory, string> = { underweight: 'Abaixo do peso', normal: 'Normal', overweight: 'Acima do peso' };
+  return (
+    <div className="bmi-card" role="status">
+      <div className="bmi-card-header"><strong>Seu IMC:</strong><span className={`bmi-status ${category}`}>{labels[category]}</span></div>
+      <div className="bmi-meter"><span className="bmi-marker" style={{ left: `${marker}%` }}>{bmi.toFixed(1)}</span></div>
+      <div className="bmi-labels"><span>Abaixo do peso</span><span>Normal</span><span>Acima do peso</span></div>
+      <p>{bmiMessages[category]}</p>
+    </div>
+  );
+}
+
+function WeightScreen({ weight, onChange, height, onContinue }: { weight: string; onChange: (value: string) => void; height: string; onContinue: () => void }) {
+  const numeric = Number(weight);
+  const heightM = Number(height) / 100;
+  const bmi = Number.isFinite(numeric) && numeric > 0 && heightM > 0 ? numeric / (heightM * heightM) : 0;
+  const showCard = numeric >= 25 && numeric <= 300 && heightM >= 0.9;
+  return (
+    <NumberInputScreen
+      question="Qual é o seu peso atual?"
+      unit="kg"
+      unitToggle={['LB', 'KG']}
+      value={weight}
+      onChange={onChange}
+      min={25}
+      max={300}
+      helper="Insira um valor de 25 kg a 300 kg"
+      info={showCard ? <BmiCard bmi={bmi} /> : undefined}
+      onContinue={onContinue}
+      buttonAtBottom
+    />
+  );
+}
+
+function DreamWeightScreen({ dreamWeight, onChange, currentWeight, onContinue }: { dreamWeight: string; onChange: (value: string) => void; currentWeight: string; onContinue: () => void }) {
+  const current = Number(currentWeight);
+  const dream = Number(dreamWeight);
+  const showCard = Number.isFinite(dream) && dream >= 25 && dream <= 300 && Number.isFinite(current) && current > 0;
+  const percent = showCard ? Math.max(1, Math.round(((current - dream) / current) * 100)) : 0;
+  const isLoss = percent >= 0;
+  return (
+    <NumberInputScreen
+      question="Qual é o seu peso desejado?"
+      unit="kg"
+      unitToggle={['LB', 'KG']}
+      value={dreamWeight}
+      onChange={onChange}
+      min={25}
+      max={300}
+      helper="Insira um valor de 25 kg a 300 kg"
+      info={showCard ? <MeasureInfoCard title={isLoss ? 'Objetivo desafiador:' : 'Objetivo possível:'} variant="goal">{isLoss ? <>Você perderá <strong>{Math.abs(percent)}% do seu peso.</strong></> : <>Você ganhará <strong>{Math.abs(percent)}% do seu peso.</strong></>}<br />Alcançar esse objetivo exige disciplina, alimentação saudável e bons hábitos.<br />Isso pode reduzir riscos à saúde e melhorar seu condicionamento.</MeasureInfoCard> : undefined}
+      onContinue={onContinue}
+      buttonAtBottom
+    />
+  );
+}
+
+function AgeInputScreen({ age, onChange, onContinue }: { age: string; onChange: (value: string) => void; onContinue: () => void }) {
+  return (
+    <NumberInputScreen
+      question="Qual é a sua idade?"
+      unit=""
+      unitToggle={['', '']}
+      value={age}
+      onChange={onChange}
+      min={13}
+      max={100}
+      helper=""
+      info={<MeasureInfoCard title="Pedimos sua idade para personalizar seu plano.">Vamos personalizar um plano de treino adequado à sua faixa etária.</MeasureInfoCard>}
+      onContinue={onContinue}
+      className="age-input-screen"
+    />
+  );
+}
+
+function GoalNowScreen({ onContinue }: { onContinue: () => void }) {
+  return (
+    <section className="feature-screen intro-screen view-enter">
+      <LanguagePill />
+      <div className="feature-layout">
+        <div className="feature-copy">
+          <h1>Ótimo! Agora entendemos o seu objetivo!</h1>
+          <p>Com mais de 1.000 guias de movimentos passo a passo e mais de 500 planos de treino criados por especialistas, personalizamos cada sessão para as suas necessidades. Sua transformação começa agora!</p>
+        </div>
+        <img className="feature-image intro-image" src={goalNowImage} alt="Pessoa se exercitando em casa" />
+      </div>
+      <ContinueButton onClick={onContinue} />
     </section>
   );
 }
@@ -492,13 +699,25 @@ function LegalFooter() {
   );
 }
 
+function CompleteScreen({ onRestart }: { onRestart: () => void }) {
+  return (
+    <section className="complete-screen view-enter">
+      <LanguagePill />
+      <div className="complete-card"><span className="complete-mark"><Check size={34} /></span><h1>Seu plano personalizado está pronto!</h1><p>Suas respostas ajudam a montar uma jornada de Tai Chi na Cadeira feita para você.</p><ContinueButton onClick={onRestart} /></div>
+    </section>
+  );
+}
+
 function App() {
   const [screen, setScreen] = useState<Screen>('age');
   const [gender, setGender] = useState<Gender>('female');
   const [triedAnswer, setTriedAnswer] = useState<TriedAnswer>('no');
   const [targetZones, setTargetZones] = useState<ZoneId[]>([]);
   const [focus, setFocus] = useState<string[]>([]);
-  const [diet, setDiet] = useState<string | null>(null);
+  const [height, setHeight] = useState('');
+  const [weight, setWeight] = useState('');
+  const [dreamWeight, setDreamWeight] = useState('');
+  const [age, setAge] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 
   const progressByScreen: Partial<Record<Screen, number>> = {
@@ -513,6 +732,11 @@ function App() {
     focus: 15,
     sleep: 16,
     diets: 17,
+    height: 18,
+    weight: 19,
+    'dream-weight': 20,
+    'age-input': 21,
+    'goal-now': 22,
   };
 
   const goBack = () => {
@@ -534,7 +758,12 @@ function App() {
       focus: 'ai-intro',
       sleep: 'focus',
       diets: 'sleep',
-      complete: 'diets',
+      height: 'diets',
+      weight: 'height',
+      'dream-weight': 'weight',
+      'age-input': 'dream-weight',
+      'goal-now': 'age-input',
+      complete: 'goal-now',
     };
     const next = previous[screen];
     if (next) setScreen(next);
@@ -584,20 +813,16 @@ function App() {
       {screen === 'activity' && <ChoiceListScreen title="Qual é o seu nível de atividade?" options={activityOptions} onSelect={() => setScreen('ai-intro')} className="activity-screen" />}
       {screen === 'ai-intro' && <AiIntroScreen gender={gender} onContinue={() => setScreen('focus')} />}
       {screen === 'focus' && <FocusScreen selected={focus} onToggle={toggleFocus} onContinue={() => setScreen('sleep')} />}
-      {screen === 'sleep' && <FeatureImageQuestion gender={gender} title="Como está o seu sono?" image={sleepImages[gender]} onSelect={() => setScreen('diets')} />}
-      {screen === 'diets' && <DietScreen selected={diet} onSelect={setDiet} onContinue={() => setScreen('complete')} />}
+      {screen === 'sleep' && <FeatureImageQuestion title="Como está o seu sono?" image={sleepImages[gender]} options={sleepOptions} onSelect={() => setScreen('diets')} />}
+      {screen === 'diets' && <DietScreen onSelect={() => setScreen('height')} />}
+      {screen === 'height' && <HeightScreen height={height} onChange={setHeight} onContinue={() => setScreen('weight')} />}
+      {screen === 'weight' && <WeightScreen weight={weight} onChange={setWeight} height={height} onContinue={() => setScreen('dream-weight')} />}
+      {screen === 'dream-weight' && <DreamWeightScreen dreamWeight={dreamWeight} onChange={setDreamWeight} currentWeight={weight} onContinue={() => setScreen('age-input')} />}
+      {screen === 'age-input' && <AgeInputScreen age={age} onChange={setAge} onContinue={() => setScreen('goal-now')} />}
+      {screen === 'goal-now' && <GoalNowScreen onContinue={() => setScreen('complete')} />}
       {screen === 'complete' && <CompleteScreen onRestart={goHome} />}
       {screen !== 'age' && <button className="help-button" type="button" aria-label="Abrir ajuda"><CircleHelp size={18} strokeWidth={2.1} /><span>Ajuda</span></button>}
     </main>
-  );
-}
-
-function CompleteScreen({ onRestart }: { onRestart: () => void }) {
-  return (
-    <section className="complete-screen view-enter">
-      <LanguagePill />
-      <div className="complete-card"><span className="complete-mark"><Check size={34} /></span><h1>Seu plano personalizado está pronto!</h1><p>Suas respostas ajudam a montar uma jornada de Tai Chi na Cadeira feita para você.</p><ContinueButton onClick={onRestart} /></div>
-    </section>
   );
 }
 
