@@ -35,6 +35,9 @@ type Screen =
   | 'dream-weight'
   | 'age-input'
   | 'goal-now'
+  | 'profile-summary'
+  | 'occasion'
+  | 'event-date'
   | 'complete';
 
 type ImageOption = {
@@ -184,6 +187,25 @@ const sleepImages: Record<Gender, string> = {
 };
 
 const goalNowImage = 'https://video.musclemonster.fit/webfunnel/40/43/4043d7efffeef84519170af7bd38556d.webp';
+const summaryImages: Record<Gender, string> = {
+  male: 'https://video.musclemonster.fit/webfunnel/4b/9a/4b9acb3e724278a060951b88a293ad54.webp',
+  female: 'https://video.musclemonster.fit/webfunnel/15/35/15353c137a6ede9933706e048b65459d.webp',
+};
+const fitnessImage = 'https://dailyyogaappimage.dailyyoga.com/69/f0/69f0fe8d17c39776ef58a58f9c0f27b1.png';
+const targetImage = 'https://dailyyogaappimage.dailyyoga.com/6d/ae/6dae2350b9fbd482d7519ffa57cc04ad.png';
+const ageGroupImage = 'https://dailyyogaappimage.dailyyoga.com/9b/29/9b2988d84c54169e002aa939dfe0ac2e.png';
+
+const occasionOptions: ImageOption[] = [
+  { label: 'Férias', image: 'https://video.musclemonster.fit/webfunnel/3d/59/3d59d7651d71b70a5fc39514a10d4554.webp' },
+  { label: 'Casamento', image: 'https://video.musclemonster.fit/webfunnel/81/50/8150fada6928d17016ccc2291a540262.webp' },
+  { label: 'Evento esportivo', image: 'https://video.musclemonster.fit/webfunnel/75/dd/75dd88494df655787befff02f312a6d3.webp' },
+  { label: 'Viagem à praia', image: 'https://video.musclemonster.fit/webfunnel/50/10/501039eb65f79aeabdd4b0d17718dc54.webp' },
+  { label: 'Reencontro', image: 'https://video.musclemonster.fit/webfunnel/dd/3e/dd3e10a6c058f39b48fa975edde836f2.webp' },
+  { label: 'Evento familiar', image: 'https://video.musclemonster.fit/webfunnel/41/00/4100ffc889feabca74cad9cf91a8c999.webp' },
+  { label: 'Outro', image: 'https://video.musclemonster.fit/webfunnel/32/de/32dea22e2f34659059bf7d2eb7542860.webp' },
+  { label: 'Não', image: 'https://video.musclemonster.fit/webfunnel/c1/f3/c1f3d16d65138b7b130516357d2339d7.webp' },
+];
+
 const thumbsUpImage = 'https://dailyyogaappimage.dailyyoga.com/25/95/259574cf942225e2648fb9731a9d93c2.webp';
 
 const bmiMessages: Record<BmiCategory, string> = {
@@ -245,7 +267,7 @@ function MenuPanel({ onClose, onHome }: { onClose: () => void; onHome: () => voi
   );
 }
 
-function AgeScreen({ onSelect }: { onSelect: () => void }) {
+function AgeScreen({ onSelect }: { onSelect: (label: string) => void }) {
   return (
     <section className="quiz-content view-enter">
       <h1>Tai Chi na Cadeira para Iniciantes</h1>
@@ -253,7 +275,7 @@ function AgeScreen({ onSelect }: { onSelect: () => void }) {
       <LanguagePill />
       <div className="age-grid">
         {ageOptions.map((option) => (
-          <button className="age-card" key={option.label} type="button" onClick={onSelect}>
+          <button className="age-card" key={option.label} type="button" onClick={() => onSelect(option.label)}>
             <span className="age-image-wrap"><img src={option.image} alt="" /></span>
             <span className="age-label">{option.label}</span>
           </button>
@@ -355,7 +377,7 @@ function TriedProofScreen({ answer, gender, onContinue }: { answer: TriedAnswer;
   );
 }
 
-function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: () => void }) {
+function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: (label: string) => void }) {
   const options = gender === 'female' ? femaleBodyTypes : maleBodyTypes;
   return <ChoiceListScreen title="Escolha o tipo de corpo que você deseja ter" options={options} onSelect={onSelect} className="body-type-list" />;
 }
@@ -653,6 +675,90 @@ function AgeInputScreen({ age, onChange, onContinue }: { age: string; onChange: 
   );
 }
 
+function ProfileSummaryScreen({
+  gender,
+  ageGroup,
+  bodyType,
+  activity,
+  height,
+  weight,
+  onContinue,
+}: {
+  gender: Gender;
+  ageGroup: string;
+  bodyType: string;
+  activity: string;
+  height: string;
+  weight: string;
+  onContinue: () => void;
+}) {
+  const heightM = Number(height) / 100;
+  const bmi = Number(weight) / (heightM * heightM);
+  const category = getBmiCategory(bmi);
+  const status = category === 'normal' ? 'Normal' : category === 'underweight' ? 'Abaixo do peso' : 'Acima do peso';
+  const bmiText = category === 'normal'
+    ? 'Bom começo para seus objetivos fitness. Com hábitos consistentes, você pode construir um corpo mais forte e saudável.'
+    : 'Um IMC pouco saudável pode aumentar riscos à saúde. Um plano consistente pode ajudar você a melhorar sua condição física.';
+
+  return (
+    <section className="profile-summary-screen view-enter">
+      <LanguagePill />
+      <h1>Aqui está o resumo do seu perfil de saúde</h1>
+      <div className="profile-summary-layout">
+        <div className="profile-summary-card">
+          <div className="profile-person"><img src={summaryImages[gender]} alt="Pessoa representando seu perfil" /></div>
+          <div className="profile-facts">
+            <div className="profile-fact"><img src={fitnessImage} alt="" /><span><small>Nível de atividade</small><strong>{activity || 'Moderadamente ativo'}</strong></span></div>
+            <div className="profile-fact"><img src={targetImage} alt="" /><span><small>Tipo físico</small><strong>{bodyType || 'Personalizado'}</strong></span></div>
+            <div className="profile-fact"><img src={ageGroupImage} alt="" /><span><small>Faixa etária</small><strong>{ageGroup || 'Sua faixa etária'}</strong></span></div>
+          </div>
+        </div>
+        <div className="profile-bmi-card">
+          <h2>Índice de Massa Corporal (IMC)</h2>
+          <strong className="profile-bmi-value">Você — {Number.isFinite(bmi) ? bmi.toFixed(1) : '—'}</strong>
+          <p className="profile-bmi-normal">Normal — 21,5</p>
+          <div className="profile-bmi-meter"><span className={`profile-bmi-marker ${category}`} style={{ left: `${Math.min(96, Math.max(4, ((bmi - 12) / 28) * 100))}%` }} /></div>
+          <div className="profile-bmi-labels"><span>BAIXO</span><span>NORMAL</span><span>OBESO</span></div>
+          <div className={`profile-risk-card ${category}`}><strong>{category === 'normal' ? 'Bom começo para seus objetivos fitness' : 'Riscos de um IMC pouco saudável'}</strong><p>{bmiText}</p></div>
+        </div>
+      </div>
+      <ContinueButton onClick={onContinue} />
+    </section>
+  );
+}
+
+function OccasionScreen({ onSelect }: { onSelect: (label: string) => void }) {
+  return (
+    <section className="occasion-screen choice-screen view-enter">
+      <LanguagePill />
+      <h1>Existe alguma ocasião especial se aproximando?</h1>
+      <p className="occasion-subtitle">Com motivação, seus objetivos ficarão mais fáceis de alcançar.</p>
+      <div className="occasion-list">
+        {occasionOptions.map((option) => (
+          <button className="choice-card occasion-card" key={option.label} type="button" onClick={() => onSelect(option.label)}>
+            <span className="choice-text"><strong>{option.label}</strong></span>
+            <img src={option.image} alt="" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function EventDateScreen({ value, onChange, onContinue, onSkip }: { value: string; onChange: (value: string) => void; onContinue: () => void; onSkip: () => void }) {
+  const formattedDate = value ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00`)) : 'Selecione uma data';
+  return (
+    <section className="event-date-screen view-enter">
+      <LanguagePill />
+      <h1>Quando será o seu evento?</h1>
+      <p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p>
+      <label className="date-field"><span>{formattedDate}</span><input type="date" value={value} onChange={(event) => onChange(event.target.value)} aria-label="Data do evento" /></label>
+      <ContinueButton onClick={onContinue} disabled={!value} />
+      <button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button>
+    </section>
+  );
+}
+
 function GoalNowScreen({ onContinue }: { onContinue: () => void }) {
   return (
     <section className="feature-screen intro-screen view-enter">
@@ -718,6 +824,10 @@ function App() {
   const [weight, setWeight] = useState('');
   const [dreamWeight, setDreamWeight] = useState('');
   const [age, setAge] = useState('');
+  const [ageGroup, setAgeGroup] = useState('');
+  const [bodyType, setBodyType] = useState('');
+  const [activity, setActivity] = useState('');
+  const [eventDate, setEventDate] = useState('2027-03-07');
   const [menuOpen, setMenuOpen] = useState(false);
 
   const progressByScreen: Partial<Record<Screen, number>> = {
@@ -763,7 +873,10 @@ function App() {
       'dream-weight': 'weight',
       'age-input': 'dream-weight',
       'goal-now': 'age-input',
-      complete: 'goal-now',
+      'profile-summary': 'goal-now',
+      occasion: 'profile-summary',
+      'event-date': 'occasion',
+      complete: 'event-date',
     };
     const next = previous[screen];
     if (next) setScreen(next);
@@ -796,21 +909,21 @@ function App() {
 
   return (
     <main className={`quiz-page screen-${screen}`}>
-      <Header menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((open) => !open)} showBack={screen !== 'age'} onBack={goBack} progress={progressByScreen[screen]} />
+      <Header menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((open) => !open)} showBack={screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date'} onBack={goBack} progress={progressByScreen[screen]} />
       {menuOpen && <MenuPanel onClose={() => setMenuOpen(false)} onHome={goHome} />}
-      {screen === 'age' && <AgeScreen onSelect={() => setScreen('gender')} />}
+      {screen === 'age' && <AgeScreen onSelect={(label) => { setAgeGroup(label); setScreen('gender'); }} />}
       {screen === 'gender' && <GenderScreen onSelect={selectGender} />}
       {screen === 'gender-proof' && <ProofScreen gender={gender} onContinue={() => setScreen('welcome')} />}
       {screen === 'welcome' && <WelcomeScreen gender={gender} onContinue={() => setScreen('goal')} />}
       {screen === 'goal' && <GoalScreen gender={gender} onSelect={() => setScreen('tried')} />}
       {screen === 'tried' && <TriedScreen onSelect={(answer) => { setTriedAnswer(answer); setScreen(answer === 'yes' ? 'tried-yes' : 'tried-no'); }} />}
       {(screen === 'tried-yes' || screen === 'tried-no') && <TriedProofScreen answer={triedAnswer} gender={gender} onContinue={() => setScreen('body-type')} />}
-      {screen === 'body-type' && <BodyTypeScreen gender={gender} onSelect={() => setScreen('target-zones')} />}
+      {screen === 'body-type' && <BodyTypeScreen gender={gender} onSelect={(label) => { setBodyType(label); setScreen('target-zones'); }} />}
       {screen === 'target-zones' && <TargetZonesScreen gender={gender} selectedZones={targetZones} onToggle={toggleTargetZone} onContinue={() => setScreen('chair-intro')} />}
       {screen === 'chair-intro' && <ChairIntroScreen gender={gender} onContinue={() => setScreen('best-shape')} />}
       {screen === 'best-shape' && <ChoiceListScreen title="Há quanto tempo você esteve na melhor forma da sua vida?" options={lastShapeOptions} onSelect={() => setScreen('bends')} />}
       {screen === 'bends' && <ChoiceListScreen title="Até onde você consegue fazer uma flexão sentada para frente?" options={bendOptions} onSelect={() => setScreen('activity')} />}
-      {screen === 'activity' && <ChoiceListScreen title="Qual é o seu nível de atividade?" options={activityOptions} onSelect={() => setScreen('ai-intro')} className="activity-screen" />}
+      {screen === 'activity' && <ChoiceListScreen title="Qual é o seu nível de atividade?" options={activityOptions} onSelect={(label) => { setActivity(label); setScreen('ai-intro'); }} className="activity-screen" />}
       {screen === 'ai-intro' && <AiIntroScreen gender={gender} onContinue={() => setScreen('focus')} />}
       {screen === 'focus' && <FocusScreen selected={focus} onToggle={toggleFocus} onContinue={() => setScreen('sleep')} />}
       {screen === 'sleep' && <FeatureImageQuestion title="Como está o seu sono?" image={sleepImages[gender]} options={sleepOptions} onSelect={() => setScreen('diets')} />}
@@ -819,9 +932,12 @@ function App() {
       {screen === 'weight' && <WeightScreen weight={weight} onChange={setWeight} height={height} onContinue={() => setScreen('dream-weight')} />}
       {screen === 'dream-weight' && <DreamWeightScreen dreamWeight={dreamWeight} onChange={setDreamWeight} currentWeight={weight} onContinue={() => setScreen('age-input')} />}
       {screen === 'age-input' && <AgeInputScreen age={age} onChange={setAge} onContinue={() => setScreen('goal-now')} />}
-      {screen === 'goal-now' && <GoalNowScreen onContinue={() => setScreen('complete')} />}
+      {screen === 'goal-now' && <GoalNowScreen onContinue={() => setScreen('profile-summary')} />}
+      {screen === 'profile-summary' && <ProfileSummaryScreen gender={gender} ageGroup={ageGroup} bodyType={bodyType} activity={activity} height={height} weight={weight} onContinue={() => setScreen('occasion')} />}
+      {screen === 'occasion' && <OccasionScreen onSelect={() => setScreen('event-date')} />}
+      {screen === 'event-date' && <EventDateScreen value={eventDate} onChange={setEventDate} onContinue={() => setScreen('complete')} onSkip={() => setScreen('complete')} />}
       {screen === 'complete' && <CompleteScreen onRestart={goHome} />}
-      {screen !== 'age' && <button className="help-button" type="button" aria-label="Abrir ajuda"><CircleHelp size={18} strokeWidth={2.1} /><span>Ajuda</span></button>}
+      {screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date' && <button className="help-button" type="button" aria-label="Abrir ajuda"><CircleHelp size={18} strokeWidth={2.1} /><span>Ajuda</span></button>}
     </main>
   );
 }
