@@ -37,7 +37,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .progress-count strong { color: #ff6035; }
 .progress-count span { padding: 0 2px; }
 .progress-line { position: absolute; z-index: 2; top: 86px; right: 0; left: 0; height: 3px; background: rgba(255, 255, 255, .84); }
-.progress-line span { display: block; height: 100%; background: #ff6035; }
+.progress-line span { display: block; height: 100%; background: #ff6035; transition: width 300ms ease; }
 .menu-panel { position: absolute; z-index: 8; top: 72px; right: 20px; display: grid; width: 220px; padding: 8px; border: 1px solid rgba(23,34,62,.08); border-radius: 14px; background: rgba(255,252,245,.98); box-shadow: 0 12px 30px rgba(70,51,29,.14); }
 .menu-panel button { padding: 11px 12px; border: 0; border-radius: 9px; color: #17223e; text-align: left; background: transparent; cursor: pointer; }
 .menu-panel button:hover { background: #fff0dc; }
@@ -101,6 +101,47 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px, 3vw, 31px); font-weight: 
 .body-type-list .choice-card, .goal-list .choice-card { min-height: 82px; }
 .body-type-list .choice-list { margin-top: 22px; }
 .activity-screen .choice-list { margin-top: 22px; }
+
+.measure-screen { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 38px; padding-bottom: 12px; }
+.measure-screen > h1 { font-size: clamp(26px, 3vw, 29px); }
+.unit-toggle { display: inline-flex; align-items: center; gap: 2px; margin-top: 17px; padding: 3px; border-radius: 20px; background: #f1f1f5; color: #9298a4; font-size: 12px; font-weight: 800; }
+.unit-toggle span, .unit-toggle strong { display: grid; min-width: 48px; height: 29px; place-items: center; border-radius: 17px; }
+.unit-toggle strong { color: #fff; background: #ff6035; }
+.measure-input-wrap { position: relative; display: inline-flex; align-items: center; margin-top: 23px; }
+.measure-input { width: 128px; height: 67px; padding: 3px 0 0; border: 0; border-bottom: 1px solid #9da0a9; border-radius: 0; color: #292843; background: transparent; font-size: 55px; font-weight: 800; line-height: 1; text-align: center; outline: none; transition: border-color 160ms ease; }
+.measure-input:focus { border-bottom: 2px solid #ff6035; }
+.measure-input::placeholder { color: #c9c9c9; opacity: 1; }
+.measure-input::-webkit-outer-spin-button, .measure-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.measure-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.measure-unit { margin-left: 12px; color: #717481; font-size: 21px; font-weight: 800; pointer-events: none; }
+.measure-helper { margin: 13px 0 0; color: #17223e; font-size: 17px; line-height: 1.2; }
+.measure-info-card { display: flex; width: min(403px, calc(100vw - 32px)); align-items: flex-start; gap: 8px; margin-top: 15px; padding: 10px; border: 1px solid rgba(23,34,62,.07); border-radius: 9px; color: #17223e; background: rgba(255,255,255,.95); box-shadow: 0 3px 8px rgba(70,51,29,.07); text-align: left; animation: rise-in 360ms cubic-bezier(.22,1,.36,1) both; }
+.measure-info-icon { display: grid; width: 27px; height: 30px; flex: 0 0 27px; place-items: center; border-radius: 5px; color: #7862dc; background: #d9d0ff; }
+.measure-info-card strong { display: block; font-size: 14px; line-height: 1.15; }
+.measure-info-card p { margin: 3px 0 0; color: #17223e; font-size: 14px; line-height: 1.22; }
+.measure-info-card.goal { padding: 12px 10px; }
+.measure-info-card.goal .measure-info-icon { color: #ff6035; background: #ffe3d4; }
+.measure-info-card.goal strong { color: #ff6035; }
+.measure-info-card.goal p { line-height: 1.35; }
+.measure-info-card.goal p strong { color: #17223e; }
+.bmi-card { width: min(410px, calc(100vw - 32px)); margin-top: 18px; padding: 13px 12px 12px; border: 1px solid rgba(23,34,62,.07); border-radius: 9px; background: rgba(255,255,255,.96); box-shadow: 0 3px 8px rgba(70,51,29,.07); text-align: left; animation: rise-in 360ms cubic-bezier(.22,1,.36,1) both; }
+.bmi-card-header { display: flex; align-items: center; justify-content: space-between; color: #17223e; font-size: 13px; }
+.bmi-status { padding: 3px 6px; border-radius: 3px; font-size: 12px; }
+.bmi-status.underweight { color: #1680d1; background: #dbefff; }
+.bmi-status.normal { color: #27ad55; background: #daf7e1; }
+.bmi-status.overweight { color: #e46b19; background: #ffe5cd; }
+.bmi-meter { position: relative; height: 8px; margin: 31px 0 7px; border-radius: 6px; background: linear-gradient(90deg, #3293de 0%, #34d4bd 28%, #69ca65 52%, #f4df25 72%, #ff8f24 86%, #f24a35 100%); }
+.bmi-meter::before { position: absolute; top: -18px; right: 0; left: 0; height: 18px; opacity: .25; background: repeating-linear-gradient(90deg, transparent 0 38px, #b4b8bd 39px 40px); content: ''; }
+.bmi-marker { position: absolute; top: -34px; display: grid; min-width: 38px; height: 27px; padding: 0 4px; place-items: center; border-radius: 6px; color: #fff; background: #37b958; font-size: 13px; font-weight: 800; transform: translateX(-50%); }
+.bmi-marker::after { position: absolute; bottom: -6px; border-top: 7px solid #37b958; border-right: 5px solid transparent; border-left: 5px solid transparent; content: ''; }
+.bmi-labels { display: flex; justify-content: space-between; color: #8c929b; font-size: 10px; }
+.bmi-card p { margin: 10px 0 0; color: #17223e; font-size: 13px; line-height: 1.3; }
+.measure-screen .continue-button { width: min(405px, calc(100vw - 32px)); margin-top: 14px; }
+.measure-screen .continue-button:disabled { color: #7b8498; background: #dfe2e6; }
+.measure-bottom-button .continue-button { margin-top: auto; }
+.age-input-screen .measure-input-wrap { margin-top: 23px; }
+.age-input-screen .measure-info-card { margin-top: 25px; }
+.age-input-screen .continue-button { margin-top: 14px; }
 
 .target-screen { padding: 24px 24px 18px; text-align: center; }
 .target-screen > h1 { font-size: clamp(25px, 3vw, 31px); }
@@ -192,6 +233,20 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px, 3vw, 31px); font-weight: 
   .choice-text strong { font-size: 16px; }
   .choice-text small { font-size: 12px; }
   .choice-card img { width: 82px; height: 68px; flex-basis: 82px; }
+  .measure-screen { padding-top: 31px; }
+  .measure-screen > h1 { font-size: 24px; }
+  .unit-toggle { margin-top: 14px; }
+  .measure-input-wrap { margin-top: 18px; }
+  .measure-input { width: 114px; height: 61px; font-size: 48px; }
+  .measure-unit { margin-left: 9px; font-size: 18px; }
+  .measure-helper { font-size: 14px; }
+  .measure-info-card { width: min(403px, calc(100vw - 32px)); padding: 9px; }
+  .measure-info-card strong, .measure-info-card p { font-size: 12px; }
+  .bmi-card { width: min(410px, calc(100vw - 32px)); margin-top: 14px; padding: 11px 10px; }
+  .bmi-card p { font-size: 11px; }
+  .bmi-labels { font-size: 9px; }
+  .measure-screen .continue-button { width: min(405px, calc(100vw - 32px)); }
+  .age-input-screen .measure-info-card { margin-top: 18px; }
   .feature-layout { display: flex; flex-direction: column; justify-content: center; gap: 6px; width: calc(100vw - 32px); padding: 68px 0 10px; }
   .feature-copy { flex: 0 0 auto; width: 100%; text-align: center; }
   .feature-copy h1 { font-size: 29px; letter-spacing: -.5px; }
