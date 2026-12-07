@@ -747,6 +747,6 @@ export default function App() {
     {screen === 'app-promo' && <AppPromo onContinue={() => setScreen('purchase')} />}
     {screen === 'purchase' && <PurchaseScreen gender={gender} activity={activity} targetWeight={dreamWeight} />}
     {screen === 'complete' && <CompleteScreen onRestart={goHome} />}
-    {screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date' && screen !== 'plan' && screen !== 'analyzing' && screen !== 'app-promo' && screen !== 'purchase' && screen !== 'complete' && <button className="help-button" type="button" aria-label="Abrir ajuda"><CircleHelp size={18} strokeWidth={2.1} /><span>Ajuda</span></button>}
+    {screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date' && screen !== 'plan' && screen !== 'analyzing' && screen !== 'app-promo' && screen !== 'purchase' && screen !== 'complete' }
   </main>;
 }
