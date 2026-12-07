@@ -112,6 +112,12 @@ const spImages: Record<Gender, string> = {
 };
 
 
+const wlcmImages: Record<Gender, string> = {
+  male: 'https://video.musclemonster.fit/webfunnel/f5/04/f50477d4bfcd9f1f3fc3277fca49ee43.webp',
+  female: 'https://dailyyogaappimage.dailyyoga.com/62/b6/62b6807db3d138e9e7e48341f79f9afe.webp',
+};
+
+
 const chairImages: Record<Gender, string> = {
   male: 'https://video.musclemonster.fit/webfunnel/5b/81/5b81fc3e984c881eedda97c3452df3a7.webp',
   female: 'https://video.musclemonster.fit/webfunnel/51/6d/516d00ed764a9be27c94bf3125efa5a0.webp',
@@ -309,7 +315,7 @@ function ProofScreen({ gender, onContinue }: { gender: Gender; onContinue: () =>
 }
 
 function WelcomeScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) {
-  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Bem-vindo à sua jornada de Tai Chi na Cadeira!</h1><p>Sem tapete, sem pulos — ideal para as articulações! Ative todos os músculos do corpo usando apenas uma cadeira.</p></div><img className="feature-image" src={chairImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Bem-vindo à sua jornada de Tai Chi na Cadeira!</h1><p>Sem tapete, sem pulos — ideal para as articulações! Ative todos os músculos do corpo usando apenas uma cadeira.</p></div><img className="feature-image" src={wlcmImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function GoalScreen({ gender, onSelect }: { gender: Gender; onSelect: () => void }) { return <ChoiceListScreen title="O que você quer alcançar?" options={gender === 'female' ? femaleGoals : maleGoals} onSelect={onSelect} className="goal-list" />; }
