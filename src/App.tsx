@@ -283,7 +283,7 @@ function Header({ menuOpen, onMenuToggle, showBack, onBack, progress }: { menuOp
   </>;
 }
 
-function LanguagePill() { return <div className="language-pill"><Globe2 size={17} strokeWidth={1.9} /><span>Português</span></div>; }
+
 function MenuPanel({ onClose, onHome }: { onClose: () => void; onHome: () => void }) { return <div className="menu-panel"><button type="button" onClick={onHome}>Início</button><button type="button" onClick={onClose}>Termos de uso</button><button type="button" onClick={onClose}>Política de privacidade</button></div>; }
 function ContinueButton({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) { return <button className="continue-button" type="button" onClick={onClick} disabled={disabled}>Continuar</button>; }
 
