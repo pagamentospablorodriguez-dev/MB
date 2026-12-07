@@ -180,6 +180,48 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px, 3vw, 31px); font-weight: 
 .diet-card.selected { border: 2px solid #ff6035; background: rgba(255,188,155,.58); box-shadow: none; transform: none; }
 .diet-card img { width: 92px; height: 78px; flex-basis: 92px; }
 
+.profile-summary-screen { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; padding: 36px 24px 12px; text-align: center; }
+.profile-summary-screen > h1 { font-size: clamp(26px, 3vw, 30px); }
+.profile-summary-layout { display: flex; width: min(850px, 100%); align-items: stretch; justify-content: center; gap: 16px; margin-top: 45px; }
+.profile-summary-card, .profile-bmi-card { border-radius: 12px; background: rgba(255,255,255,.94); box-shadow: 0 7px 13px rgba(70,51,29,.13); }
+.profile-summary-card { display: flex; width: 403px; height: 305px; overflow: hidden; align-items: stretch; background: linear-gradient(135deg, #ffd8c7 0%, #fff3ee 75%, #fff 100%); text-align: left; }
+.profile-person { display: flex; width: 194px; align-items: flex-end; justify-content: center; overflow: hidden; }
+.profile-person img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.profile-facts { display: grid; width: 209px; align-content: center; gap: 13px; padding: 15px 0 15px 0; }
+.profile-fact { display: flex; min-height: 67px; align-items: center; gap: 8px; padding: 7px 12px 7px 9px; border: 1px solid rgba(255,255,255,.86); border-radius: 12px 0 0 12px; background: rgba(255,255,255,.52); }
+.profile-fact img { display: block; width: 25px; height: 29px; flex: 0 0 25px; object-fit: contain; }
+.profile-fact span { display: grid; gap: 3px; }
+.profile-fact small { color: #687184; font-size: 14px; line-height: 1; }
+.profile-fact strong { color: #17223e; font-size: 18px; line-height: 1.1; }
+.profile-bmi-card { width: 403px; height: 283px; padding: 21px 13px 13px; text-align: left; }
+.profile-bmi-card h2 { margin: 0; color: #17223e; font-size: 17px; }
+.profile-bmi-value { display: block; width: max-content; margin: 15px auto 5px; padding: 5px 8px; border-radius: 5px; color: #fff; background: #050505; font-size: 18px; }
+.profile-bmi-normal { margin: 0 0 9px; color: #7a7f8b; font-size: 14px; text-align: center; }
+.profile-bmi-meter { position: relative; height: 5px; margin: 0 auto; width: 235px; background: linear-gradient(90deg, #3bca6b 0 14%, #ffd02e 14% 48%, #ff5a91 48% 79%, #6454ff 79%); }
+.profile-bmi-marker { position: absolute; top: -4px; width: 3px; height: 13px; background: #17223e; transform: translateX(-50%); }
+.profile-bmi-marker::after { position: absolute; top: -6px; left: -4px; border-right: 5px solid transparent; border-bottom: 6px solid #17223e; border-left: 5px solid transparent; content: ''; }
+.profile-bmi-labels { display: flex; justify-content: space-between; width: 235px; margin: 4px auto 15px; color: #17223e; font-size: 8px; font-weight: 800; }
+.profile-risk-card { padding: 10px 11px; border: 1px solid #e0e3e8; border-radius: 8px; color: #17223e; }
+.profile-risk-card strong { display: block; font-size: 13px; }
+.profile-risk-card p { margin: 2px 0 0; font-size: 13px; line-height: 1.18; }
+.profile-risk-card.overweight strong { color: #17223e; }
+.profile-summary-screen > .continue-button { margin-top: auto; }
+
+.occasion-screen { padding-top: 38px; }
+.occasion-subtitle { max-width: 530px; margin: 10px auto 0; color: #596275; font-size: 17px; line-height: 1.35; }
+.occasion-list { display: grid; width: min(565px, calc(100vw - 32px)); gap: 10px; margin: 22px auto 0; }
+.occasion-card { min-height: 62px; }
+.occasion-card img { width: 82px; height: 62px; flex-basis: 82px; }
+
+.event-date-screen { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; padding: 38px 24px 12px; text-align: center; }
+.event-date-screen > h1 { font-size: clamp(26px, 3vw, 30px); }
+.event-date-screen > p { max-width: 390px; margin: 20px 0 62px; color: #596275; font-size: 18px; line-height: 1.25; }
+.date-field { position: relative; display: flex; width: min(368px, calc(100vw - 48px)); height: 45px; align-items: center; padding: 0 14px; border: 1px solid #bec4ce; border-radius: 10px; color: #17223e; background: #fff; font-size: 14px; text-align: left; }
+.date-field input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.date-field::after { position: absolute; right: 13px; color: #8b9099; content: '▣'; font-size: 15px; pointer-events: none; }
+.event-date-screen > .continue-button { margin-top: auto; }
+.skip-button { margin-top: 5px; border: 0; color: #687184; background: transparent; cursor: pointer; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+
 .complete-screen { display: grid; place-items: center; padding: 32px; text-align: center; }
 .complete-card { width: min(540px, 100%); padding: 46px 32px 38px; border-radius: 24px; background: rgba(255,255,255,.74); box-shadow: 0 12px 35px rgba(70,51,29,.12); }
 .complete-mark { display: grid; width: 64px; height: 64px; margin: 0 auto 20px; place-items: center; border-radius: 50%; color: #fff; background: #ff6035; }
@@ -277,5 +319,23 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px, 3vw, 31px); font-weight: 
   .diet-screen .choice-list { margin-top: 15px; }
   .diet-card { min-height: 65px; }
   .diet-card img { width: 74px; height: 64px; flex-basis: 74px; }
+  .profile-summary-screen { padding: 28px 16px 12px; }
+  .profile-summary-screen > h1 { font-size: 24px; }
+  .profile-summary-layout { flex-direction: column; gap: 12px; margin-top: 24px; }
+  .profile-summary-card, .profile-bmi-card { width: min(403px, 100%); }
+  .profile-summary-card { height: 258px; }
+  .profile-person { width: 47%; }
+  .profile-facts { width: 53%; gap: 8px; }
+  .profile-fact { min-height: 58px; padding-left: 7px; }
+  .profile-fact small { font-size: 11px; }
+  .profile-fact strong { font-size: 14px; }
+  .profile-bmi-card { height: auto; min-height: 255px; padding-top: 16px; }
+  .occasion-screen { padding-top: 28px; }
+  .occasion-subtitle { font-size: 15px; }
+  .occasion-list { margin-top: 16px; }
+  .occasion-card { min-height: 58px; }
+  .event-date-screen { padding: 28px 16px 12px; }
+  .event-date-screen > h1 { font-size: 24px; }
+  .event-date-screen > p { margin: 14px 0 42px; font-size: 15px; }
   .help-button { right: 9px; bottom: 9px; padding: 10px 13px; font-size: 12px; }
 }
