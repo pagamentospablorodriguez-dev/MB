@@ -106,10 +106,18 @@ const diets: ImageOption[] = [
   { label: 'Não', subtitle: 'Não sigo nenhuma dessas dietas', image: 'https://video.musclemonster.fit/webfunnel/35/a8/35a8e352ae551fd7422a645289a71d35.png' },
 ];
 
+const spImages: Record<Gender, string> = {
+  male: 'https://video.musclemonster.fit/webfunnel/94/89/94899f02b2616a6c7ff70955c3dda139.webp',
+  female: 'https://video.musclemonster.fit/webfunnel/f2/7f/f27fce2db50b76fa760e4327829e6122.webp',
+};
+
+
 const chairImages: Record<Gender, string> = {
   male: 'https://video.musclemonster.fit/webfunnel/5b/81/5b81fc3e984c881eedda97c3452df3a7.webp',
   female: 'https://video.musclemonster.fit/webfunnel/51/6d/516d00ed764a9be27c94bf3125efa5a0.webp',
 };
+
+
 const targetImages: Record<Gender, string> = {
   male: 'https://video.musclemonster.fit/webfunnel/7e/cc/7eccfd1916ab6ea9384bf5ca708a30f7.webp',
   female: 'https://video.musclemonster.fit/webfunnel/5e/74/5e7431911ccdae6f799cdeb830dc5a1e.webp',
@@ -297,7 +305,7 @@ function GenderScreen({ onSelect }: { onSelect: (gender: Gender | 'prefer-not-to
 
 function ProofScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) {
   const isFemale = gender === 'female';
-  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout proof-layout"><div className="feature-copy centered-copy"><h1>{isFemale ? <>Mais de 10 milhões<br />de mulheres</> : <>Mais de 30 milhões<br />de homens</>}</h1><p>{isFemale ? 'com mais de 50 anos já experimentaram o MuscleMonster®' : 'já começaram sua jornada de Tai Chi na Cadeira com a gente'}</p></div><img className="feature-image proof-image" src={chairImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout proof-layout"><div className="feature-copy centered-copy"><h1>{isFemale ? <>Mais de 10 milhões<br />de mulheres</> : <>Mais de 30 milhões<br />de homens</>}</h1><p>{isFemale ? 'com mais de 50 anos já experimentaram o MuscleMonster®' : 'já começaram sua jornada de Tai Chi na Cadeira com a gente'}</p></div><img className="feature-image proof-image" src={spImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function WelcomeScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) {
