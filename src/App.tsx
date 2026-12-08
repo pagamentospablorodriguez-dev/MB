@@ -372,7 +372,7 @@ function GenderScreen({ onSelect }: { onSelect: (gender: Gender | 'prefer-not-to
 function ProofScreen({ gender, ageGroup, onContinue }: { gender: Gender; ageGroup: string; onContinue: () => void }) {
   const isFemale = gender === 'female';
   const ageText = `mais de ${parseInt(ageGroup, 10) || 50} anos`;
-  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout proof-layout"><div className="feature-copy centered-copy"><h1>{isFemale ? <>Mais de 20 milhões<br />de mulheres</> : <>Mais de 30 milhões<br />de homens</>}</h1><p>{isFemale ? <>com <b>{ageText}</b> já experimentaram o TaiChiVital®</> : <>já começaram sua jornada de <strong>Tai Chi na Cadeira</strong> com a gente</>}</p></div><img className="feature-image proof-image" src={spImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout proof-layout"><div className="feature-copy centered-copy"><h1>{isFemale ? <>Mais de 10 milhões<br />de mulheres</> : <>Mais de 30 milhões<br />de homens</>}</h1><p>{isFemale ? <>com <b>{ageText}</b> já experimentaram o TaiChiVital®</> : <>já começaram sua jornada de <strong>Tai Chi na Cadeira</strong> com a gente</>}</p></div><img className="feature-image proof-image" src={spImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function WelcomeScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) {
