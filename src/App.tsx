@@ -79,8 +79,8 @@ const zoneSpots: Record<Gender, Record<ZoneId, Spot[]>> = {
     armsShoulders: [{ top: 18, left: 3, width: 36, height: 24 }],
     chest: [{ top: 24, left: 38, width: 34, height: 10 }],
     abs: [{ top: 34, left: 38, width: 33, height: 11 }],
-    back: [{ top: 22, left: 55, width: 26, height: 24 }],
-    glutes: [{ top: 46, left: 42, width: 36, height: 11 }],
+    back: [{ top: 22, left: 47, width: 26, height: 24 }],
+    glutes: [{ top: 46, left: 34, width: 36, height: 11 }],
     legs: [
       { top: 52, left: 34, width: 50, height: 20 },
       { top: 72, left: 22, width: 44, height: 22 },
@@ -91,7 +91,7 @@ const zoneSpots: Record<Gender, Record<ZoneId, Spot[]>> = {
     chest: [{ top: 22, left: 33, width: 38, height: 11 }],
     abs: [{ top: 34, left: 33, width: 37, height: 12 }],
     back: [],
-    glutes: [{ top: 47, left: 30, width: 42, height: 11 }],
+    glutes: [{ top: 47, left: 23, width: 42, height: 11 }],
     legs: [
       { top: 56, left: 26, width: 48, height: 22 },
       { top: 76, left: 24, width: 46, height: 18 },
@@ -248,7 +248,6 @@ const moneyBackImage = 'https://dailyyogaappimage.dailyyoga.com/a8/dc/a8dc01451f
 const storyStarsImage = 'https://dailyyogaappimage.dailyyoga.com/56/2d/562d88940f26341cfb559cf622f47f9d.png';
 const storyUserImage = 'https://dailyyogaappimage.dailyyoga.com/ea/43/ea4341eb9f3c712a51ad210a1a117952.webp';
 const wheelPointerImage = 'https://dailyyogaappimage.dailyyoga.com/05/24/0524aa3f5cbd3315acb57d3aa4717b0a.webp';
-const wheelGlowImage = 'https://dailyyogaappimage.dailyyoga.com/3d/e8/3de8c9069a7e97913a291790767e50c0.png';
 const wheatLeftImage = 'https://dailyyogaappimage.dailyyoga.com/1b/38/1b385ffa1b50578e54fefb54b53193b6.webp';
 const wheatRightImage = 'https://dailyyogaappimage.dailyyoga.com/ad/fd/adfd4e59646d91b1c9630717bf198427.webp';
 const starsCardImage = 'https://dailyyogaappimage.dailyyoga.com/6f/6a/6f6a27149a7556e3feb97a3b5bf1d804.webp';
@@ -294,7 +293,9 @@ const allQuizImages = Array.from(new Set([
   ...triedOptions.map((o) => o.image), ...occasionOptions.map((o) => o.image),
   fatWomanImage, ...appSliderImages,
 ].filter(Boolean)));
-const analysisRows = [0, 1, 2].map((row) => allQuizImages.filter((_, index) => index % 3 === row));
+const ANALYSIS_ROW_COUNT = 4;
+const ANALYSIS_TOTAL_MS = 15000;
+const analysisRows = Array.from({ length: ANALYSIS_ROW_COUNT }, (_, row) => allQuizImages.filter((_, index) => index % ANALYSIS_ROW_COUNT === row));
 
 type Story = { before: string; after: string; short: string; date: string; user: string; long: string };
 const successStories: Story[] = [
@@ -526,6 +527,12 @@ function ProfileSummaryScreen({ gender, ageGroup, currentBody, activity, height,
 
 function OccasionScreen({ onSelect }: { onSelect: (label: string) => void }) { return <section className="occasion-screen choice-screen view-enter"><LanguagePill /><h1>Existe alguma ocasião especial se aproximando?</h1><p className="occasion-subtitle">Com motivação, seus objetivos ficarão mais fáceis de alcançar.</p><div className="occasion-list">{occasionOptions.map((option) => <button className="choice-card occasion-card" key={option.label} type="button" onClick={() => onSelect(option.label)}><span className="choice-text"><strong>{option.label}</strong></span><img src={option.image} alt="" aria-hidden="true" /></button>)}</div></section>; }
 
+// Data de hoje (fuso local) no formato AAAA-MM-DD
+const todayISO = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${padTwo(now.getMonth() + 1)}-${padTwo(now.getDate())}`;
+};
+
 // Converte "2026-12-25" (valor interno do <input type="date">) em "25/12/2026" (formato Brasil)
 const formatDateBR = (iso: string) => {
   const [year, month, day] = iso.split('-');
@@ -533,7 +540,7 @@ const formatDateBR = (iso: string) => {
 };
 
 function EventDateScreen({ value, onChange, onContinue, onSkip }: { value: string; onChange: (value: string) => void; onContinue: () => void; onSkip: () => void }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><div className="date-field"><span className={`date-display${value ? ' filled' : ''}`}>{value ? formatDateBR(value) : 'dd/mm/aaaa'}</span><input className="date-input" type="date" lang="pt-BR" min={today} value={value} onChange={(event) => onChange(event.target.value)} onClick={(event) => { try { (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* alguns navegadores não permitem */ } }} aria-label="Data do evento (dd/mm/aaaa)" /></div><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
 }
 
@@ -559,21 +566,24 @@ function PlanChart({ current, target }: { current: number; target: number }) {
   return <div className="chart-card"><svg viewBox="0 0 410 175" role="img" aria-label="Gráfico de progresso estimado"><defs><linearGradient id="plan-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff9a5b" stopOpacity=".34" /><stop offset="1" stopColor="#ff9a5b" stopOpacity=".03" /></linearGradient><linearGradient id="plan-line" x1="0" x2="1"><stop stopColor="#ff552c" /><stop offset=".6" stopColor="#ff9d2d" /><stop offset="1" stopColor="#52c9f5" /></linearGradient><clipPath id="plan-clip"><rect x="0" y="0" width="0" height="175"><animate attributeName="width" from="0" to="410" dur="2.4s" begin="0s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1" /></rect></clipPath></defs><g className="chart-grid">{xs.map((x) => <path key={x} d={`M${x} 30V160`} />)}<path d="M25 160H385" /></g><g clipPath="url(#plan-clip)"><path className="chart-area" d={area} /><path className="chart-line" d={line} /></g>{xs.map((x, index) => <g key={x}><circle className="chart-point" cx={x} cy={ys[index]} r={index === 0 || index === 3 ? 6 : 5} style={{ animationDelay: delay(index), stroke: stroke[index] }} /><g className="chart-tag" style={{ animationDelay: delay(index) }}><rect x={x - 31} y={ys[index] - 40} width="62" height="24" rx="5" fill="#ff7627" /><polygon points={`${x - 5},${ys[index] - 16} ${x + 5},${ys[index] - 16} ${x},${ys[index] - 9}`} fill="#ff7627" /><text x={x} y={ys[index] - 28} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="700" fill="#fff">{fmt(values[index])}</text>{index === 3 && <><text x={x} y={ys[index] - 57} textAnchor="middle" fontSize="10" fontWeight="700" fill="#17223e">Resultado</text><text x={x} y={ys[index] - 46} textAnchor="middle" fontSize="10" fontWeight="700" fill="#17223e">esperado</text></>}</g></g>)}</svg><div className="chart-months">{months.map((month, index) => <span key={`${month}-${index}`} style={{ left: `${(xs[index] / 410) * 100}%` }}>{month}</span>)}</div></div>;
 }
 
-function PlanScreen({ currentWeight, targetWeight, eventDate, onContinue }: { currentWeight: string; targetWeight: string; eventDate: string; onContinue: () => void }) {
+function PlanScreen({ currentWeight, targetWeight, onContinue }: { currentWeight: string; targetWeight: string; onContinue: () => void }) {
   const current = Number(currentWeight) || 80;
   const target = Number(targetWeight) || Math.max(30, current - 10);
-  return <section className="plan-screen view-enter"><LanguagePill /><div className="plan-layout"><div className="plan-copy"><h1>Acreditamos que este é o plano que você vai precisar — diferente de qualquer outro.</h1><p>Com base nas informações que você forneceu, você alcançará seu objetivo</p><strong>{Math.round(target)} kg até {eventDate ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${eventDate}T12:00:00`)) : 'a sua data'}</strong><span>Prepare-se para surpreender todo mundo</span></div><PlanChart current={current} target={target} /></div><ContinueButton onClick={onContinue} /></section>;
+  const today = new Date();
+  const goalDate = new Date(today.getFullYear(), today.getMonth() + 3, today.getDate(), 12);
+  return <section className="plan-screen view-enter"><LanguagePill /><div className="plan-layout"><div className="plan-copy"><h1>Acreditamos que este é o plano que você vai precisar — diferente de qualquer outro.</h1><p>Com base nas informações que você forneceu, você alcançará seu objetivo</p><strong>{Math.round(target)} kg até {new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).format(goalDate)}</strong><span>Prepare-se para surpreender todo mundo</span></div><PlanChart current={current} target={target} /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function AnalyzingScreen({ onFinish }: { onFinish: () => void }) {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
-    const interval = window.setInterval(() => setProgress((current) => Math.min(current + 2, 100)), 120);
-    const timeout = window.setTimeout(onFinish, 6500);
+    const interval = window.setInterval(() => setProgress((current) => Math.min(current + 1, 100)), ANALYSIS_TOTAL_MS / 100);
+    const timeout = window.setTimeout(onFinish, ANALYSIS_TOTAL_MS + 600);
     return () => { window.clearInterval(interval); window.clearTimeout(timeout); };
   }, [onFinish]);
-  const showFeatured = progress >= 70;
-  return <section className="analyzing-screen view-enter"><div className="analysis-progress"><span className="progress-ring" style={{ '--progress': `${progress * 3.6}deg` } as CSSProperties}>{progress}%</span><strong>Criando seu plano personalizado.</strong></div><h1>Analisando seus dados</h1><p>Aguarde enquanto criamos seu plano personalizado</p>{showFeatured ? <div className="featured-analysis"><img src={analysisFeaturedImage} alt="Resultados do programa" /><div className="rating-card"><strong>32,5 mil</strong><span>★★★★★</span><small>Avaliações de 5 estrelas</small></div></div> : <div className="analysis-marquee">{analysisRows.map((row, rowIndex) => <div className={`analysis-row${rowIndex % 2 === 1 ? ' reverse' : ''}`} key={rowIndex}><div className="analysis-row-track" style={{ animationDuration: `${Math.max(8, row.length * 1.8)}s` }}>{[...row, ...row].map((image, index) => <img key={`${image}-${index}`} src={image} alt="" aria-hidden="true" />)}</div></div>)}</div>}</section>;
+  const showFeatured = progress >= 78;
+  const statusText = progress < 30 ? 'Analisando o seu perfil...' : progress < 60 ? 'Calculando suas metas...' : progress < 90 ? 'Personalizando seus treinos...' : 'Criando seu plano personalizado.';
+  return <section className="analyzing-screen view-enter"><div className="analysis-progress"><span className="progress-ring" style={{ '--progress': `${progress * 3.6}deg` } as CSSProperties}>{progress}%</span><strong>{statusText}</strong></div><h1>Analisando seus dados</h1><p>Aguarde enquanto criamos seu plano personalizado</p>{showFeatured ? <div className="featured-analysis"><img src={analysisFeaturedImage} alt="Resultados do programa" /><div className="rating-card"><strong>32,5 mil</strong><span>★★★★★</span><small>Avaliações de 5 estrelas</small></div></div> : <div className="analysis-marquee">{analysisRows.map((row, rowIndex) => <div className={`analysis-row${rowIndex % 2 === 1 ? ' reverse' : ''}`} key={rowIndex}><div className="analysis-row-track" style={{ animationDuration: `${Math.max(30, row.length * 2.6)}s`, animationDelay: `-${rowIndex * 7}s` }}>{[...row, ...row].map((image, index) => <img key={`${image}-${index}`} src={image} alt="" aria-hidden="true" />)}</div></div>)}</div>}</section>;
 }
 
 function GoalNowScreen({ onContinue }: { onContinue: () => void }) { return <section className="feature-screen intro-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Ótimo! Agora entendemos o seu objetivo!</h1><p>Com mais de 1.000 guias de movimentos passo a passo e mais de 500 planos de treino criados por especialistas, personalizamos cada sessão para as suas necessidades. Sua transformação começa agora!</p></div><img className="feature-image intro-image" src={goalNowImage} alt="Pessoa se exercitando em casa" /></div><ContinueButton onClick={onContinue} /></section>; }
@@ -642,7 +652,6 @@ function SpinWheelModal({ phase, rotation, onSpin, onClaim }: { phase: 'ready' |
       {won && <p className="spin-congrats">Parabéns! 🎉</p>}
       <h2>{won ? <>Você ganhou o <span>Maior Desconto Extra</span> 80%!</> : <>Gire e ganhe um <span>Desconto Extra</span> de até 80%</>}</h2>
       <div className="spin-wheel-wrap">
-        <img className="spin-glow" src={wheelGlowImage} alt="" aria-hidden="true" />
         <div className="spin-wheel" style={{ transform: `rotate(${rotation}deg)`, transition: phase === 'ready' ? 'none' : `transform ${WHEEL_SPIN_MS}ms cubic-bezier(.12,.62,.16,1)` }}><WheelFace /></div>
         <span className="spin-gift" aria-hidden="true">🎁</span>
         <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
@@ -976,7 +985,7 @@ export default function App() {
   const [ageGroup, setAgeGroup] = useState('');
   const [currentBody, setCurrentBody] = useState('');
   const [activity, setActivity] = useState('');
-  const [eventDate, setEventDate] = useState('');
+  const [eventDate, setEventDate] = useState(todayISO);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const progressByScreen: Partial<Record<Screen, number>> = { gender: 1, goal: 2, tried: 4, 'current-body': 6, 'body-type': 7, 'target-zones': 10, 'best-shape': 11, bends: 12, activity: 13, focus: 15, sleep: 16, diets: 17, height: 18, weight: 19, 'dream-weight': 20, 'age-input': 21, 'goal-now': 22 };
@@ -1024,7 +1033,7 @@ export default function App() {
     {screen === 'profile-summary' && <ProfileSummaryScreen gender={gender} ageGroup={ageGroup} currentBody={currentBody} activity={activity} height={height} weight={weight} onContinue={() => setScreen('occasion')} />}
     {screen === 'occasion' && <OccasionScreen onSelect={() => setScreen('event-date')} />}
     {screen === 'event-date' && <EventDateScreen value={eventDate} onChange={setEventDate} onContinue={() => setScreen('plan')} onSkip={() => setScreen('plan')} />}
-    {screen === 'plan' && <PlanScreen currentWeight={weight} targetWeight={dreamWeight} eventDate={eventDate} onContinue={() => setScreen('analyzing')} />}
+    {screen === 'plan' && <PlanScreen currentWeight={weight} targetWeight={dreamWeight} onContinue={() => setScreen('analyzing')} />}
     {screen === 'analyzing' && <AnalyzingScreen onFinish={() => setScreen('app-promo')} />}
     {screen === 'app-promo' && <AppPromo onContinue={() => setScreen('plan-ready')} />}
     {screen === 'plan-ready' && <PlanReadyScreen onContinue={() => setScreen('purchase')} />}
