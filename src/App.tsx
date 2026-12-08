@@ -1,18 +1,19 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Armchair, ArrowLeft, Check, CircleHelp, Globe2, Menu, X } from 'lucide-react';
 
 type Gender = 'female' | 'male';
 type TriedAnswer = 'yes' | 'no';
 type Screen =
   | 'age' | 'gender' | 'gender-proof' | 'welcome' | 'goal' | 'tried' | 'tried-yes' | 'tried-no'
-  | 'body-type' | 'target-zones' | 'chair-intro' | 'best-shape' | 'bends' | 'activity' | 'ai-intro'
+  | 'current-body' | 'body-type' | 'target-zones' | 'chair-intro' | 'best-shape' | 'bends' | 'activity' | 'ai-intro'
   | 'focus' | 'sleep' | 'diets' | 'height' | 'weight' | 'dream-weight' | 'age-input' | 'goal-now'
-  | 'profile-summary' | 'occasion' | 'event-date' | 'plan' | 'analyzing' | 'app-promo' | 'purchase' | 'complete';
+  | 'profile-summary' | 'occasion' | 'event-date' | 'plan' | 'analyzing' | 'app-promo' | 'plan-ready' | 'purchase' | 'complete';
 
 type ImageOption = { label: string; image: string; subtitle?: string };
 type ZoneId = 'armsShoulders' | 'chest' | 'abs' | 'back' | 'glutes' | 'legs';
 type ZoneOption = { id: ZoneId | 'fullBody' | 'fullBodySlimming'; label: string };
 type BmiCategory = 'underweight' | 'normal' | 'overweight';
+type Spot = { top: number; left: number; width: number; height: number };
 
 const ageOptions: ImageOption[] = [
   { label: '40–49 anos', image: '/3fc08c80cbdc1f88d7a8f1fcb54122b5_(1).webp' },
@@ -68,6 +69,19 @@ const targetZoneSets: Record<Gender, ZoneOption[]> = {
 const allZones: Record<Gender, ZoneId[]> = {
   male: ['armsShoulders', 'chest', 'abs', 'glutes', 'legs'],
   female: ['armsShoulders', 'chest', 'abs', 'back', 'glutes', 'legs'],
+};
+
+// Posição (em % da imagem do corpo) de cada brilho. Se algum ficar fora do lugar, ajuste só os números daqui.
+const zoneSpots: Record<ZoneId, Spot[]> = {
+  armsShoulders: [
+    { top: 19, left: 10, width: 22, height: 26 },
+    { top: 19, left: 68, width: 22, height: 26 },
+  ],
+  chest: [{ top: 21, left: 32, width: 36, height: 11 }],
+  abs: [{ top: 33, left: 35, width: 30, height: 12 }],
+  back: [{ top: 21, left: 29, width: 42, height: 27 }],
+  glutes: [{ top: 47, left: 29, width: 42, height: 11 }],
+  legs: [{ top: 58, left: 25, width: 50, height: 38 }],
 };
 
 const lastShapeOptions: ImageOption[] = [
@@ -166,12 +180,12 @@ const analysisImages = [
 
 const occasionOptions: ImageOption[] = [
   { label: 'Férias', image: 'https://video.musclemonster.fit/webfunnel/3d/59/3d59d7651d71b70a5fc39514a10d4554.webp' },
-  { label: 'Casamento', image: 'https://video.musclemonster.fit/webfunnel/81/50/8150fada6928d17016ccc2291a540262.webp' },
-  { label: 'Evento esportivo', image: 'https://video.musclemonster.fit/webfunnel/75/dd/75dd88494df655787befff02f312a6d3.webp' },
-  { label: 'Viagem à praia', image: 'https://video.musclemonster.fit/webfunnel/50/10/501039eb65f79aeabdd4b0d17718dc54.webp' },
-  { label: 'Reencontro', image: 'https://video.musclemonster.fit/webfunnel/dd/3e/dd3e10a6c058f39b48fa975edde836f2.webp' },
-  { label: 'Evento familiar', image: 'https://video.musclemonster.fit/webfunnel/41/00/4100ffc889feabca74cad9cf91a8c999.webp' },
-  { label: 'Outro', image: 'https://video.musclemonster.fit/webfunnel/32/de/32dea22e2f34659059bf7d2eb7542860.webp' },
+  { label: 'Casamento', image: 'https://video.musclemonster.fit/webfunnel/dd/3e/dd3e10a6c058f39b48fa975edde836f2.webp' },
+  { label: 'Evento esportivo', image: 'https://video.musclemonster.fit/webfunnel/81/50/8150fada6928d17016ccc2291a540262.webp' },
+  { label: 'Viagem à praia', image: 'https://video.musclemonster.fit/webfunnel/41/00/4100ffc889feabca74cad9cf91a8c999.webp' },
+  { label: 'Reencontro', image: 'https://video.musclemonster.fit/webfunnel/75/dd/75dd88494df655787befff02f312a6d3.webp' },
+  { label: 'Evento familiar', image: 'https://video.musclemonster.fit/webfunnel/32/de/32dea22e2f34659059bf7d2eb7542860.webp' },
+  { label: 'Outro', image: 'https://video.musclemonster.fit/webfunnel/50/10/501039eb65f79aeabdd4b0d17718dc54.webp' },
   { label: 'Não', image: 'https://video.musclemonster.fit/webfunnel/c1/f3/c1f3d16d65138b7b130516357d2339d7.webp' },
 ];
 
@@ -181,8 +195,34 @@ const bmiMessages: Record<BmiCategory, string> = {
   overweight: 'De acordo com o CDC, estar acima do peso aumenta o risco de doenças cardiovasculares. Você pode focar em um gerenciamento saudável do peso.',
 };
 
+// ===== Novas constantes do quiz =====
+const triedOptions: ImageOption[] = [
+  { label: 'Sim', image: 'https://video.musclemonster.fit/webfunnel/a9/45/a945bd5021c69e1b26cb82db6ca3552a.webp' },
+  { label: 'Não', image: 'https://video.musclemonster.fit/webfunnel/10/dc/10dcbf32e22d47905734fd252fc2c3b0.png' },
+];
+const currentBodyFemale: ImageOption[] = [
+  { label: 'Magra', image: 'https://video.musclemonster.fit/webfunnel/ef/6d/ef6d6f5e8a475c3af32898eeed40858e.png' },
+  { label: 'Porte médio', image: 'https://video.musclemonster.fit/webfunnel/4d/61/4d61d784a2274ded3d36998209d21d43.png' },
+  { label: 'Corpulenta', image: 'https://video.musclemonster.fit/webfunnel/49/6d/496d85204bd15b149451bb98b57642e1.png' },
+  { label: 'Tamanho extra', image: 'https://video.musclemonster.fit/webfunnel/2e/db/2edb4fc2c4152f66fdeab2b5b7cfbc72.png' },
+];
+const currentBodyMale: ImageOption[] = [
+  { label: 'Magro', image: 'https://video.musclemonster.fit/webfunnel/d0/a1/d0a139fdb8530d06f81cd3c9dd46bba7.webp' },
+  { label: 'Porte médio', image: 'https://video.musclemonster.fit/webfunnel/b9/35/b93523955e719751c46b4d6955df38ee.webp' },
+  { label: 'Robusto', image: 'https://video.musclemonster.fit/webfunnel/6f/90/6f90f41989a4088278e83a842691c946.webp' },
+  { label: 'Acima do peso', image: 'https://video.musclemonster.fit/webfunnel/29/fc/29fc0dc02290c2e65467b04f3b329cbd.webp' },
+];
+const fatByBody: Record<Gender, string[]> = {
+  male: ['8–14%', '15–20%', '21–27%', '28%+'],
+  female: ['14–20%', '21–27%', '28–33%', '34%+'],
+};
+const fatManImage = 'https://video.musclemonster.fit/webfunnel/f3/08/f308fc4d55dc5ce4cc708262cc0c0499.webp';
+const fatWomanImage = 'https://video.musclemonster.fit/webfunnel/c3/de/c3de2021432e021c91625f92fbf0c82d.webp';
+const fatImages: Record<Gender, string> = { male: fatManImage, female: fatWomanImage };
+const riskImage = 'https://dailyyogaappimage.dailyyoga.com/fe/18/fe18bb472afb4cbf9143ab7d833b3fef.webp';
+const ageInfoImage = 'https://video.musclemonster.fit/webfunnel/1f/03/1f03cc8af9aba2eda81e6e4d5fde44aa.png';
+
 // ===== Purchase page assets =====
-const purchaseLogoImage = 'https://video.musclemonster.fit/webfunnel/a5/de/a5deb26627f1ea47f9c3af1a6e40b995.png';
 const compareArrowImage = 'https://dailyyogaappimage.dailyyoga.com/71/79/7179dc0690655f914f8d2b205b09a651.png';
 const targetWeightIcon = 'https://dailyyogaappimage.dailyyoga.com/4e/07/4e070d65bbfb45b6fbc1329cb023e308.webp';
 const startingLevelIcon = 'https://dailyyogaappimage.dailyyoga.com/07/a2/07a2ba6765ccaa410f43594877343381.webp';
@@ -206,16 +246,16 @@ const reviewAvatar1 = 'https://dailyyogaappimage.dailyyoga.com/45/a9/45a91308bf4
 const reviewAvatar2 = 'https://dailyyogaappimage.dailyyoga.com/1a/bc/1abcc6263473512696ffc94f8be4bdbb.webp';
 const reviewSourceImage = 'https://dailyyogaappimage.dailyyoga.com/ec/ab/ecaba746c4ceb71752002e70e124fa2f.webp';
 
-const nowGoalImages: Record<Gender, { now: string; goal: string; fatNow: string; fatGoal: string }> = {
+const nowGoalImages: Record<Gender, { now: string; goal: string; fatGoal: string }> = {
   male: {
-    now: 'https://video.musclemonster.fit/webfunnel/4b/9a/4b9acb3e724278a060951b88a293ad54.webp',
+    now: fatManImage,
     goal: 'https://video.musclemonster.fit/webfunnel/0e/8f/0e8fcde24e349656c64916a946fdd844.webp',
-    fatNow: '12–24%', fatGoal: '8–12%',
+    fatGoal: '8–12%',
   },
   female: {
     now: 'https://video.musclemonster.fit/webfunnel/15/35/15353c137a6ede9933706e048b65459d.webp',
     goal: 'https://video.musclemonster.fit/webfunnel/e1/ab/e1aba100ba51a01bbbb16887532a5a85.webp',
-    fatNow: '24–32%', fatGoal: '18–24%',
+    fatGoal: '18–24%',
   },
 };
 
@@ -226,6 +266,20 @@ const appSliderImages = [
   'https://video.musclemonster.fit/webfunnel/00/8f/008f182c7b9d27e7a0ebcb710a2cc038.webp',
   'https://video.musclemonster.fit/webfunnel/21/b9/21b9186b9af5c61d0c211f857072cc49.png',
 ];
+
+// Todas as imagens do quiz passando na tela "Analisando seus dados"
+const allQuizImages = Array.from(new Set([
+  ...analysisImages, ...Object.values(spImages), ...Object.values(wlcmImages), ...Object.values(greatImages),
+  ...Object.values(chairImages), ...Object.values(targetImages), ...Object.values(aiImages), ...Object.values(sleepImages),
+  goalNowImage, ...Object.values(summaryImages), ...Object.values(nowGoalImages).flatMap((item) => [item.now, item.goal]),
+  ...femaleGoals.map((o) => o.image), ...maleGoals.map((o) => o.image), ...lastShapeOptions.map((o) => o.image),
+  ...bendOptions.map((o) => o.image), ...diets.map((o) => o.image),
+  ...currentBodyFemale.map((o) => o.image), ...currentBodyMale.map((o) => o.image),
+  ...femaleBodyTypes.map((o) => o.image), ...maleBodyTypes.map((o) => o.image),
+  ...triedOptions.map((o) => o.image), ...occasionOptions.map((o) => o.image),
+  fatWomanImage, ...appSliderImages,
+].filter(Boolean)));
+const analysisRows = [0, 1, 2].map((row) => allQuizImages.filter((_, index) => index % 3 === row));
 
 type Story = { before: string; after: string; short: string; date: string; user: string; long: string };
 const successStories: Story[] = [
@@ -275,7 +329,7 @@ const whatYouGetItems = [
   'Mais de 360 sessões em HD com explicação detalhada',
   'Plano de treino desenhado para os seus objetivos',
   'Grande variedade de estilos de treino e músicas',
-  'Recursos bônus gratuitos: comunidade fitness, dicas de saúde e receitas',
+  'Recursos gratuitos especiais criados para ajudar você a alcançar seus objetivos: comunidade fitness, dicas de saúde e dicas de receitas',
 ];
 
 type PurchasePlan = { id: string; name: string; full: number; discounted: number; days: number; popular?: boolean };
@@ -284,6 +338,8 @@ const purchasePlans: PurchasePlan[] = [
   { id: '4week', name: 'PLANO DE 4 SEMANAS', full: 49.95, discounted: 9.99, days: 28, popular: true },
   { id: '3month', name: 'PLANO DE 3 MESES', full: 79.13, discounted: 18.99, days: 90 },
 ];
+
+const TIMER_START_MS = (9 * 60 + 33) * 1000 + 405;
 
 const formatBRL = (value: number) => `R$${value.toFixed(2).replace('.', ',')}`;
 const padTwo = (value: number) => String(value).padStart(2, '0');
@@ -313,9 +369,10 @@ function GenderScreen({ onSelect }: { onSelect: (gender: Gender | 'prefer-not-to
   return <section className="simple-screen view-enter"><LanguagePill /><div className="simple-card"><h1>Qual é o seu gênero?</h1><div className="simple-options"><button type="button" onClick={() => onSelect('female')}>Feminino</button><button type="button" onClick={() => onSelect('male')}>Masculino</button><button type="button" onClick={() => onSelect('prefer-not-to-say')}>Prefiro não informar</button></div></div></section>;
 }
 
-function ProofScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) {
+function ProofScreen({ gender, ageGroup, onContinue }: { gender: Gender; ageGroup: string; onContinue: () => void }) {
   const isFemale = gender === 'female';
-  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout proof-layout"><div className="feature-copy centered-copy"><h1>{isFemale ? <>Mais de 20 milhões<br />de mulheres</> : <>Mais de 30 milhões<br />de homens</>}</h1><p>{isFemale ? 'com mais de 50 anos já experimentaram o TaiChiVital®' : 'já começaram sua jornada de Tai Chi na Cadeira com a gente'}</p></div><img className="feature-image proof-image" src={spImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+  const ageText = `mais de ${parseInt(ageGroup, 10) || 50} anos`;
+  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout proof-layout"><div className="feature-copy centered-copy"><h1>{isFemale ? <>Mais de 20 milhões<br />de mulheres</> : <>Mais de 30 milhões<br />de homens</>}</h1><p>{isFemale ? <>com <b>{ageText}</b> já experimentaram o TaiChiVital®</> : <>já começaram sua jornada de <strong>Tai Chi na Cadeira</strong> com a gente</>}</p></div><img className="feature-image proof-image" src={spImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function WelcomeScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) {
@@ -323,18 +380,25 @@ function WelcomeScreen({ gender, onContinue }: { gender: Gender; onContinue: () 
 }
 
 function GoalScreen({ gender, onSelect }: { gender: Gender; onSelect: () => void }) { return <ChoiceListScreen title="O que você quer alcançar?" options={gender === 'female' ? femaleGoals : maleGoals} onSelect={onSelect} className="goal-list" />; }
-function TriedScreen({ onSelect }: { onSelect: (answer: TriedAnswer) => void }) { return <section className="simple-screen view-enter"><LanguagePill /><div className="simple-card"><h1>Você já experimentou o Tai Chi na Cadeira?</h1><div className="simple-options"><button type="button" onClick={() => onSelect('yes')}>Sim</button><button type="button" onClick={() => onSelect('no')}>Não</button></div></div></section>; }
+
+function TriedScreen({ onSelect }: { onSelect: (answer: TriedAnswer) => void }) {
+  return <ChoiceListScreen title="Você já experimentou o Tai Chi na Cadeira?" options={triedOptions} onSelect={(label) => onSelect(label === 'Sim' ? 'yes' : 'no')} className="body-type-list" />;
+}
 
 function TriedProofScreen({ answer, gender, onContinue }: { answer: TriedAnswer; gender: Gender; onContinue: () => void }) {
   const hasTried = answer === 'yes';
-  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout tried-layout"><div className="feature-copy"><h1>{hasTried ? <>Ótimo! Você já viu<br />como o Tai Chi na<br />Cadeira é incrível!</> : <>Confie em mim!<br />Vale a pena tentar.</>}</h1><p>O Tai Chi na Cadeira ativa sua <strong>força sem esforço.</strong> Ele ajuda você a:</p><ul className="benefit-list"><li>Melhorar a mobilidade sem forçar as articulações.</li><li>Manter-se ativo com segurança.</li><li>Transformar qualquer espaço em seu estúdio.</li></ul></div><img className="feature-image" src={greatImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout tried-layout"><div className="feature-copy"><h1>{hasTried ? <>Ótimo! Você já viu<br />como o Tai Chi na<br />Cadeira é incrível!</> : <>Confie em mim!<br />Vale a pena tentar.</>}</h1><p>O Tai Chi na Cadeira libera <strong>força sem esforço.</strong> Ele capacita você a:</p><ul className="benefit-list"><li><b>Mova-se livremente</b>—desenvolva mobilidade articular sem forçar os músculos.</li><li><b>Mantenha-se ativo com segurança</b>—estimule a circulação sentado ou em pé.</li><li><b>Desafie limitações</b>—transforme qualquer espaço em seu estúdio fitness.</li></ul></div><img className="feature-image" src={greatImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+}
+
+function CurrentBodyScreen({ gender, onSelect }: { gender: Gender; onSelect: (label: string) => void }) {
+  return <ChoiceListScreen title="Escolha o seu tipo de corpo atual" options={gender === 'female' ? currentBodyFemale : currentBodyMale} onSelect={onSelect} className="body-type-list" />;
 }
 
 function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: (label: string) => void }) { return <ChoiceListScreen title="Escolha o tipo de corpo que você deseja ter" options={gender === 'female' ? femaleBodyTypes : maleBodyTypes} onSelect={onSelect} className="body-type-list" />; }
 
 function BodyFigure({ gender, selectedZones }: { gender: Gender; selectedZones: ZoneId[] }) {
   const active = new Set(selectedZones);
-  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].map((zone) => <span key={zone} className={`zone-glow zone-${zone}${active.has(zone) ? ' active' : ''}`} />)}</div></div>;
+  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
 }
 
 function TargetZonesScreen({ gender, selectedZones, onToggle, onContinue }: { gender: Gender; selectedZones: ZoneId[]; onToggle: (id: ZoneOption['id']) => void; onContinue: () => void }) {
@@ -344,7 +408,7 @@ function TargetZonesScreen({ gender, selectedZones, onToggle, onContinue }: { ge
   return <section className="target-screen view-enter"><LanguagePill /><h1>Escolha as áreas que você quer trabalhar</h1><div className="target-layout"><BodyFigure gender={gender} selectedZones={selectedZones} /><div className="target-options">{options.map((option) => { const selected = option.id === fullId ? fullSelected : selectedZones.includes(option.id as ZoneId); return <button key={option.id} className={`target-option${selected ? ' selected' : ''}`} type="button" aria-pressed={selected} onClick={() => onToggle(option.id)}>{option.label}</button>; })}</div></div><ContinueButton onClick={onContinue} disabled={selectedZones.length === 0} /></section>;
 }
 
-function ChairIntroScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) { return <section className="feature-screen intro-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Seu corpo ideal começa com uma cadeira — sem esforço!</h1><p>O Tai Chi na Cadeira ajuda a queimar gordura de forma gentil e a fortalecer o corpo com baixo impacto, permitindo que você avance com segurança em direção aos seus objetivos. Cada movimento sentado respeita o seu corpo enquanto entrega resultados reais.</p></div><img className="feature-image intro-image" src={chairImages[gender]} alt="Pessoa fazendo Tai Chi sentada" /></div><ContinueButton onClick={onContinue} /></section>; }
+function ChairIntroScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) { return <section className="feature-screen intro-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Seu corpo ideal começa com um assento – sem esforço!</h1><p>O Tai Chi na Cadeira oferece queima de gordura amiga das articulações e fortalecimento de baixo impacto, ajudando você a progredir com segurança rumo aos seus objetivos. Seja para recuperar sua forma favorita ou descobrir uma versão mais forte de si, cada movimento sentado é pensado para respeitar seu corpo e entregar resultados reais.</p></div><img className="feature-image intro-image" src={chairImages[gender]} alt="Pessoa fazendo Tai Chi sentada" /></div><ContinueButton onClick={onContinue} /></section>; }
 
 function ChoiceListScreen({ title, options, onSelect, className = '' }: { title: string; options: ImageOption[]; onSelect: (label: string) => void; className?: string }) {
   return <section className={`choice-screen view-enter ${className}`}><LanguagePill /><h1>{title}</h1><div className="choice-list">{options.map((option) => <button className={`choice-card${option.image ? ' with-image' : ''}`} key={option.label} type="button" onClick={() => onSelect(option.label)}><span className="choice-text"><strong>{option.label}</strong>{option.subtitle && <small>{option.subtitle}</small>}</span>{option.image && <img src={option.image} alt="" aria-hidden="true" />}</button>)}</div></section>;
@@ -374,12 +438,18 @@ function NumberInputScreen({ question, unit, unitToggle, value, onChange, min, m
 
 function HeightScreen({ height, onChange, onContinue }: { height: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua altura?" unit="cm" unitToggle={['FT' ,'CM']} value={height} onChange={onChange} min={90} max={243} helper="Insira um valor de 90 cm a 243 cm" info={<MeasureInfoCard title="Calculando seu índice de massa corporal (IMC)">O IMC é uma ferramenta comum para avaliar o risco de diversos problemas de saúde.</MeasureInfoCard>} onContinue={onContinue} />; }
 function getBmiCategory(bmi: number): BmiCategory { if (bmi < 18.5) return 'underweight'; if (bmi < 25) return 'normal'; return 'overweight'; }
+function getBmiLevel(bmi: number) {
+  if (bmi < 18.5) return { label: 'Abaixo do peso', color: '#3293de', bg: '#dbefff' };
+  if (bmi < 25) return { label: 'Normal', color: '#37b958', bg: '#daf7e1' };
+  if (bmi < 30) return { label: 'Acima do peso', color: '#ff8f24', bg: '#ffe5cd' };
+  return { label: 'Obeso', color: '#f24a35', bg: '#fde0dc' };
+}
 
 function BmiCard({ bmi }: { bmi: number }) {
   const category = getBmiCategory(bmi);
+  const level = getBmiLevel(bmi);
   const marker = Math.min(96, Math.max(4, ((bmi - 12) / 28) * 100));
-  const labels: Record<BmiCategory, string> = { underweight: 'Abaixo do peso', normal: 'Normal', overweight: 'Acima do peso' };
-  return <div className="bmi-card" role="status"><div className="bmi-card-header"><strong>Seu IMC:</strong><span className={`bmi-status ${category}`}>{labels[category]}</span></div><div className="bmi-meter"><span className="bmi-marker" style={{ left: `${marker}%` }}>{bmi.toFixed(1)}</span></div><div className="bmi-labels"><span>Abaixo do peso</span><span>Normal</span><span>Acima do peso</span></div><p>{bmiMessages[category]}</p></div>;
+  return <div className="bmi-card" role="status"><div className="bmi-card-header"><strong>Seu IMC:</strong><span className="bmi-status" style={{ color: level.color, background: level.bg }}>{level.label}</span></div><div className="bmi-meter"><span className="bmi-marker" style={{ left: `${marker}%`, background: level.color, '--c': level.color } as CSSProperties}>{bmi.toFixed(1)}</span></div><div className="bmi-labels"><span>Abaixo do peso</span><span>Normal</span><span>Acima do peso</span></div><p>{bmiMessages[category]}</p></div>;
 }
 
 function WeightScreen({ weight, onChange, height, onContinue }: { weight: string; onChange: (value: string) => void; height: string; onContinue: () => void }) {
@@ -399,37 +469,56 @@ function DreamWeightScreen({ dreamWeight, onChange, currentWeight, onContinue }:
   return <NumberInputScreen question="Qual é o seu peso desejado?" unit="kg" unitToggle={['LB', 'KG']} value={dreamWeight} onChange={onChange} min={25} max={300} helper="Insira um valor de 25 kg a 300 kg" info={showCard ? <MeasureInfoCard title={isLoss ? 'Objetivo desafiador:' : 'Objetivo possível:'} variant="goal" image={thumbsUpImage}>{isLoss ? <>Você perderá <strong>{Math.abs(percent)}% do seu peso.</strong></> : <>Você ganhará <strong>{Math.abs(percent)}% do seu peso.</strong></>}<br />Alcançar esse objetivo exige disciplina, alimentação saudável e bons hábitos.<br />Isso pode reduzir riscos à saúde e melhorar seu condicionamento.</MeasureInfoCard> : undefined} onContinue={onContinue} buttonAtBottom />;
 }
 
-function AgeInputScreen({ age, onChange, onContinue }: { age: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua idade?" unit="" unitToggle={['', '']} value={age} onChange={onChange} min={13} max={100} helper="" info={<MeasureInfoCard title="Pedimos sua idade para personalizar seu plano.">Vamos personalizar um plano de treino adequado à sua faixa etária.</MeasureInfoCard>} onContinue={onContinue} className="age-input-screen" />; }
+function AgeInputScreen({ age, onChange, onContinue }: { age: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua idade?" unit="" unitToggle={['', '']} value={age} onChange={onChange} min={13} max={100} helper="" info={<MeasureInfoCard title="Pedimos sua idade para personalizar seu plano." image={ageInfoImage}>Vamos personalizar um plano de treino adequado à sua faixa etária.</MeasureInfoCard>} onContinue={onContinue} className="age-input-screen" />; }
 
-function ProfileSummaryScreen({ gender, ageGroup, bodyType, activity, height, weight, onContinue }: { gender: Gender; ageGroup: string; bodyType: string; activity: string; height: string; weight: string; onContinue: () => void }) {
+function ProfileSummaryScreen({ gender, ageGroup, currentBody, activity, height, weight, onContinue }: { gender: Gender; ageGroup: string; currentBody: string; activity: string; height: string; weight: string; onContinue: () => void }) {
   const heightM = Number(height) / 100;
   const bmi = Number(weight) / (heightM * heightM);
   const category = getBmiCategory(bmi);
-  const bmiText = category === 'normal' ? 'Bom começo para seus objetivos fitness. Com hábitos consistentes, você pode construir um corpo mais forte e saudável.' : 'Um IMC pouco saudável pode aumentar riscos à saúde. Um plano consistente pode ajudar você a melhorar sua condição física.';
-  const shapeOptions = gender === 'female' ? femaleBodyTypes : maleBodyTypes;
-  const selectedShape = shapeOptions.find((option) => option.label === bodyType)?.image;
-  const profileImage = selectedShape || summaryImages[gender];
-  return <section className="profile-summary-screen view-enter"><LanguagePill /><h1>Aqui está o resumo do seu perfil de saúde</h1><div className="profile-summary-layout"><div className="profile-summary-card"><div className="profile-person"><img src={profileImage} alt="Pessoa representando seu perfil" /></div><div className="profile-facts"><div className="profile-fact"><img src={fitnessImage} alt="" /><span><small>Nível de atividade</small><strong>{activity || 'Moderadamente ativo'}</strong></span></div><div className="profile-fact"><img src={targetImage} alt="" /><span><small>Tipo físico</small><strong>{bodyType || 'Personalizado'}</strong></span></div><div className="profile-fact"><img src={ageGroupImage} alt="" /><span><small>Faixa etária</small><strong>{ageGroup || 'Sua faixa etária'}</strong></span></div></div></div><div className="profile-bmi-card"><h2>Índice de Massa Corporal (IMC)</h2><strong className="profile-bmi-value">Você — {Number.isFinite(bmi) ? bmi.toFixed(1) : '—'}</strong><p className="profile-bmi-normal">Normal — 21,5</p><div className="profile-bmi-meter"><span className={`profile-bmi-marker ${category}`} style={{ left: `${Math.min(96, Math.max(4, ((bmi - 12) / 28) * 100))}%` }} /></div><div className="profile-bmi-labels"><span>BAIXO</span><span>NORMAL</span><span>OBESO</span></div><div className={`profile-risk-card ${category}`}><strong>{category === 'normal' ? 'Bom começo para seus objetivos fitness' : 'Riscos de um IMC pouco saudável'}</strong><p>{bmiText}</p></div></div></div><ContinueButton onClick={onContinue} /></section>;
+  const isNormal = category === 'normal';
+  const riskTitle = isNormal ? 'Bom ponto de partida de IMC para objetivos fitness' : 'Riscos de um IMC pouco saudável';
+  const bmiText = isNormal
+    ? 'Com base em pesquisas, um percentual ideal de gordura corporal para começar a ganhar músculo e construir um corpo em forma mais rápido fica entre 18% e 25%.'
+    : 'Pressão arterial elevada, doenças cardiovasculares, acidentes vasculares cerebrais, diabetes mellitus tipo 2, certos tipos de câncer, doença articular degenerativa, desconforto lombar e aumento geral do risco de mortalidade.';
+  const shapeOptions = gender === 'female' ? currentBodyFemale : currentBodyMale;
+  const bodyIdx = shapeOptions.findIndex((option) => option.label === currentBody);
+  const profileImage = bodyIdx === 3 ? fatImages[gender] : bodyIdx >= 0 ? shapeOptions[bodyIdx].image : summaryImages[gender];
+  return <section className="profile-summary-screen view-enter"><LanguagePill /><h1>Aqui está o resumo do seu perfil de saúde</h1><div className="profile-summary-layout"><div className="profile-summary-card"><div className="profile-person"><img src={profileImage} alt="Pessoa representando seu perfil" /></div><div className="profile-facts"><div className="profile-fact"><img src={fitnessImage} alt="" /><span><small>Nível de atividade</small><strong>{activity || 'Moderadamente ativo'}</strong></span></div><div className="profile-fact"><img src={targetImage} alt="" /><span><small>Tipo físico</small><strong>{currentBody || 'Personalizado'}</strong></span></div><div className="profile-fact"><img src={ageGroupImage} alt="" /><span><small>Faixa etária</small><strong>{ageGroup || 'Sua faixa etária'}</strong></span></div></div></div><div className="profile-bmi-card"><h2>Índice de Massa Corporal (IMC)</h2><strong className="profile-bmi-value">Você — {Number.isFinite(bmi) ? bmi.toFixed(1) : '—'}</strong><p className="profile-bmi-normal">Normal — 21,5</p><div className="profile-bmi-meter"><span className={`profile-bmi-marker ${category}`} style={{ left: `${Math.min(96, Math.max(4, ((bmi - 12) / 28) * 100))}%` }} /></div><div className="profile-bmi-labels"><span>BAIXO</span><span>NORMAL</span><span>OBESO</span></div><div className={`profile-risk-card ${category}`}>{!isNormal && <img className="profile-risk-image" src={riskImage} alt="" />}<div><strong>{riskTitle}</strong><p>{bmiText}</p></div></div></div></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function OccasionScreen({ onSelect }: { onSelect: (label: string) => void }) { return <section className="occasion-screen choice-screen view-enter"><LanguagePill /><h1>Existe alguma ocasião especial se aproximando?</h1><p className="occasion-subtitle">Com motivação, seus objetivos ficarão mais fáceis de alcançar.</p><div className="occasion-list">{occasionOptions.map((option) => <button className="choice-card occasion-card" key={option.label} type="button" onClick={() => onSelect(option.label)}><span className="choice-text"><strong>{option.label}</strong></span><img src={option.image} alt="" aria-hidden="true" /></button>)}</div></section>; }
 
 function EventDateScreen({ value, onChange, onContinue, onSkip }: { value: string; onChange: (value: string) => void; onContinue: () => void; onSkip: () => void }) {
-  const formattedDate = value ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00`)) : 'Selecione uma data';
-  return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><label className="date-field"><span>{formattedDate}</span><input type="date" value={value} onChange={(event) => onChange(event.target.value)} aria-label="Data do evento" /></label><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
+  const today = new Date().toISOString().slice(0, 10);
+  return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><input className="date-input" type="date" min={today} value={value} onChange={(event) => onChange(event.target.value)} onClick={(event) => { try { (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* alguns navegadores não permitem */ } }} aria-label="Data do evento" /><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
 }
 
-function PlanChart({ current, target, date }: { current: number; target: number; date: string }) {
-  const difference = current - target;
-  const labels = [current, Math.round(current - difference * .28), Math.round(current - difference * .56), target];
-  const dateLabel = date ? new Intl.DateTimeFormat('pt-BR', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${date}T12:00:00`)) : 'sua data';
-  return <div className="chart-card"><svg viewBox="0 0 410 190" role="img" aria-label="Gráfico de progresso estimado"><defs><linearGradient id="plan-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff9a5b" stopOpacity=".34" /><stop offset="1" stopColor="#ff9a5b" stopOpacity=".03" /></linearGradient><linearGradient id="plan-line" x1="0" x2="1"><stop stopColor="#ff552c" /><stop offset=".6" stopColor="#ff9d2d" /><stop offset="1" stopColor="#52c9f5" /></linearGradient></defs><g className="chart-grid"><path d="M35 20V155M110 20V155M185 20V155M260 20V155M335 20V155" /><path d="M35 155H380" /></g><path className="chart-area" d="M35 42 C85 93, 112 82, 185 105 S290 130, 380 143 V155 H35 Z" /><path className="chart-line" d="M35 42 C85 93, 112 82, 185 105 S290 130, 380 143" /><circle className="point first" cx="35" cy="42" r="6" /><circle className="point" cx="110" cy="82" r="5" /><circle className="point" cx="185" cy="105" r="5" /><circle className="point last" cx="380" cy="143" r="6" /></svg><div className="chart-labels"><b style={{ left: '1%' }}>{Math.round(current)} kg</b><b style={{ left: '27%' }}>{labels[1]} kg</b><b style={{ left: '53%' }}>{labels[2]} kg</b><b className="expected" style={{ left: '76%' }}>Resultado esperado<br />{Math.round(target)} kg</b></div><div className="chart-months"><span>Hoje</span><span>+1 mês</span><span>+2 meses</span><span>{dateLabel}</span></div></div>;
+function PlanChart({ current, target }: { current: number; target: number }) {
+  const diff = current - target;
+  const values = [current, current - diff * 0.2, current - diff * 0.6, target].map((value) => Math.round(value * 10) / 10);
+  const xs = [45, 140, 240, 340];
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const span = max - min || 1;
+  const ys = values.map((value) => 66 + ((max - value) / span) * 70);
+  let line = `M${xs[0]} ${ys[0]}`;
+  for (let i = 1; i < xs.length; i += 1) {
+    const mid = (xs[i - 1] + xs[i]) / 2;
+    line += ` C${mid} ${ys[i - 1]}, ${mid} ${ys[i]}, ${xs[i]} ${ys[i]}`;
+  }
+  const area = `${line} L${xs[3]} 160 L${xs[0]} 160 Z`;
+  const now = new Date();
+  const months = [0, 1, 2, 3].map((offset) => new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(new Date(now.getFullYear(), now.getMonth() + offset, 1)).replace('.', ''));
+  const fmt = (value: number) => `${String(value).replace('.', ',')} kg`;
+  const delay = (index: number) => `${(0.15 + ((xs[index] - xs[0]) / (xs[3] - xs[0])) * 2.1).toFixed(2)}s`;
+  const stroke = ['#fa3b24', '#ff9b2f', '#ff9b2f', '#43bae8'];
+  return <div className="chart-card"><svg viewBox="0 0 410 175" role="img" aria-label="Gráfico de progresso estimado"><defs><linearGradient id="plan-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff9a5b" stopOpacity=".34" /><stop offset="1" stopColor="#ff9a5b" stopOpacity=".03" /></linearGradient><linearGradient id="plan-line" x1="0" x2="1"><stop stopColor="#ff552c" /><stop offset=".6" stopColor="#ff9d2d" /><stop offset="1" stopColor="#52c9f5" /></linearGradient><clipPath id="plan-clip"><rect x="0" y="0" width="0" height="175"><animate attributeName="width" from="0" to="410" dur="2.4s" begin="0s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1" /></rect></clipPath></defs><g className="chart-grid">{xs.map((x) => <path key={x} d={`M${x} 30V160`} />)}<path d="M25 160H385" /></g><g clipPath="url(#plan-clip)"><path className="chart-area" d={area} /><path className="chart-line" d={line} /></g>{xs.map((x, index) => <g key={x}><circle className="chart-point" cx={x} cy={ys[index]} r={index === 0 || index === 3 ? 6 : 5} style={{ animationDelay: delay(index), stroke: stroke[index] }} /><g className="chart-tag" style={{ animationDelay: delay(index) }}><rect x={x - 31} y={ys[index] - 40} width="62" height="24" rx="5" fill="#ff7627" /><polygon points={`${x - 5},${ys[index] - 16} ${x + 5},${ys[index] - 16} ${x},${ys[index] - 9}`} fill="#ff7627" /><text x={x} y={ys[index] - 28} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="700" fill="#fff">{fmt(values[index])}</text>{index === 3 && <><text x={x} y={ys[index] - 57} textAnchor="middle" fontSize="10" fontWeight="700" fill="#17223e">Resultado</text><text x={x} y={ys[index] - 46} textAnchor="middle" fontSize="10" fontWeight="700" fill="#17223e">esperado</text></>}</g></g>)}</svg><div className="chart-months">{months.map((month, index) => <span key={`${month}-${index}`} style={{ left: `${(xs[index] / 410) * 100}%` }}>{month}</span>)}</div></div>;
 }
 
 function PlanScreen({ currentWeight, targetWeight, eventDate, onContinue }: { currentWeight: string; targetWeight: string; eventDate: string; onContinue: () => void }) {
   const current = Number(currentWeight) || 80;
   const target = Number(targetWeight) || Math.max(30, current - 10);
-  return <section className="plan-screen view-enter"><LanguagePill /><div className="plan-layout"><div className="plan-copy"><h1>Acreditamos que este é o plano que você vai precisar — diferente de qualquer outro.</h1><p>Com base nas informações que você forneceu, você alcançará seu objetivo</p><strong>{Math.round(target)} kg até {eventDate ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${eventDate}T12:00:00`)) : 'a sua data'}</strong><span>Prepare-se para surpreender todo mundo</span></div><PlanChart current={current} target={target} date={eventDate} /></div><ContinueButton onClick={onContinue} /></section>;
+  return <section className="plan-screen view-enter"><LanguagePill /><div className="plan-layout"><div className="plan-copy"><h1>Acreditamos que este é o plano que você vai precisar — diferente de qualquer outro.</h1><p>Com base nas informações que você forneceu, você alcançará seu objetivo</p><strong>{Math.round(target)} kg até {eventDate ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${eventDate}T12:00:00`)) : 'a sua data'}</strong><span>Prepare-se para surpreender todo mundo</span></div><PlanChart current={current} target={target} /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function AnalyzingScreen({ onFinish }: { onFinish: () => void }) {
@@ -440,13 +529,42 @@ function AnalyzingScreen({ onFinish }: { onFinish: () => void }) {
     return () => { window.clearInterval(interval); window.clearTimeout(timeout); };
   }, [onFinish]);
   const showFeatured = progress >= 70;
-  return <section className="analyzing-screen view-enter"><div className="analysis-progress"><span className="progress-ring" style={{ '--progress': `${progress * 3.6}deg` } as CSSProperties}>{progress}%</span><strong>Criando seu plano personalizado.</strong></div><h1>Analisando seus dados</h1><p>Aguarde enquanto criamos seu plano personalizado</p>{showFeatured ? <div className="featured-analysis"><img src={analysisFeaturedImage} alt="Resultados do programa" /><div className="rating-card"><strong>32,5 mil</strong><span>★★★★★</span><small>Avaliações de 5 estrelas</small></div></div> : <div className="analysis-collage">{analysisImages.map((image, index) => <img key={image} src={image} alt="Exercício na cadeira" style={{ animationDelay: `${index * 90}ms` }} />)}</div>}</section>;
+  return <section className="analyzing-screen view-enter"><div className="analysis-progress"><span className="progress-ring" style={{ '--progress': `${progress * 3.6}deg` } as CSSProperties}>{progress}%</span><strong>Criando seu plano personalizado.</strong></div><h1>Analisando seus dados</h1><p>Aguarde enquanto criamos seu plano personalizado</p>{showFeatured ? <div className="featured-analysis"><img src={analysisFeaturedImage} alt="Resultados do programa" /><div className="rating-card"><strong>32,5 mil</strong><span>★★★★★</span><small>Avaliações de 5 estrelas</small></div></div> : <div className="analysis-marquee">{analysisRows.map((row, rowIndex) => <div className={`analysis-row${rowIndex % 2 === 1 ? ' reverse' : ''}`} key={rowIndex}><div className="analysis-row-track" style={{ animationDuration: `${Math.max(8, row.length * 1.8)}s` }}>{[...row, ...row].map((image, index) => <img key={`${image}-${index}`} src={image} alt="" aria-hidden="true" />)}</div></div>)}</div>}</section>;
 }
 
 function GoalNowScreen({ onContinue }: { onContinue: () => void }) { return <section className="feature-screen intro-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Ótimo! Agora entendemos o seu objetivo!</h1><p>Com mais de 1.000 guias de movimentos passo a passo e mais de 500 planos de treino criados por especialistas, personalizamos cada sessão para as suas necessidades. Sua transformação começa agora!</p></div><img className="feature-image intro-image" src={goalNowImage} alt="Pessoa se exercitando em casa" /></div><ContinueButton onClick={onContinue} /></section>; }
-function AiIntroScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) { return <section className="feature-screen intro-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Tenha resultados impressionantes em apenas 15 minutos por dia!</h1><p>Como seu parceiro fitness com inteligência artificial, otimizamos continuamente os seus treinos com base no seu desempenho e na evolução dos seus objetivos.</p></div><img className="feature-image intro-image" src={aiImages[gender]} alt="Pessoa se exercitando" /></div><ContinueButton onClick={onContinue} /></section>; }
+function AiIntroScreen({ gender, onContinue }: { gender: Gender; onContinue: () => void }) { return <section className="feature-screen intro-screen view-enter"><LanguagePill /><div className="feature-layout"><div className="feature-copy"><h1>Tenha resultados impressionantes em apenas <strong>15 minutos</strong> por dia!</h1><p>Como seu parceiro fitness com inteligência artificial, otimizamos continuamente os seus treinos com base no seu desempenho e na evolução dos seus objetivos.</p></div><img className="feature-image intro-image" src={aiImages[gender]} alt="Pessoa se exercitando" /></div><ContinueButton onClick={onContinue} /></section>; }
 
 function AppPromo({ onContinue }: { onContinue: () => void }) { return <section className="app-promo-screen view-enter"><LanguagePill /><div className="app-promo-layout"><div className="app-promo-copy"><img className="number-one-image" src={numberOneImage} alt="Aplicativo fitness número um" /><h1>Comece sua jornada de Tai Chi na Cadeira agora!</h1><p>A escolha de milhões para se movimentar melhor, ganhar confiança e cuidar do corpo todos os dias.</p></div><img className="app-promo-photo" src={promoImage} alt="Homem sorrindo com o aplicativo" /></div><p className="save-data-copy">Crie uma conta para salvar seus dados</p><ContinueButton onClick={onContinue} /></section>; }
+
+function PlanReadyScreen({ onContinue }: { onContinue: () => void }) {
+  return <section className="plan-ready-screen view-enter"><LanguagePill />
+    <div className="plan-ready-body">
+      <h1 className="plan-ready-heading">Seu Peso</h1>
+      <div className="ready-chart">
+        <svg viewBox="0 0 420 290" role="img" aria-label="Gráfico de progresso em 4 semanas">
+          <defs>
+            <linearGradient id="ready-line" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stopColor="#ff3b1f" /><stop offset=".3" stopColor="#ff9b2f" /><stop offset=".55" stopColor="#f4df25" /><stop offset=".78" stopColor="#52e0b8" /><stop offset="1" stopColor="#43bae8" /></linearGradient>
+            <linearGradient id="ready-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f2a0a8" stopOpacity=".55" /><stop offset="1" stopColor="#f6c7a6" stopOpacity=".05" /></linearGradient>
+            <clipPath id="ready-clip"><rect x="0" y="0" width="0" height="290"><animate attributeName="width" from="0" to="420" dur="2.6s" begin="0s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1" /></rect></clipPath>
+          </defs>
+          <g className="ready-grid"><path d="M20 32H400" /><path d="M20 92H400" /><path d="M20 152H400" /><path d="M20 212H400" /><path d="M20 252H400" /><path d="M60 232V252" /><path d="M358 32V252" /></g>
+          <g clipPath="url(#ready-clip)">
+            <path d="M60 232 C95 228, 105 215, 130 180 C155 145, 175 118, 215 112 C255 108, 285 112, 310 92 C330 76, 345 50, 358 32 L358 252 L60 252 Z" fill="url(#ready-fill)" />
+            <path d="M60 232 C95 228, 105 215, 130 180 C155 145, 175 118, 215 112 C255 108, 285 112, 310 92 C330 76, 345 50, 358 32" fill="none" stroke="url(#ready-line)" strokeWidth="5" strokeLinecap="round" />
+          </g>
+          <circle className="chart-point" cx="60" cy="232" r="7" style={{ animationDelay: '0.1s', stroke: '#fa3b24', strokeWidth: 4 }} />
+          <g className="chart-tag" style={{ animationDelay: '0.2s' }}><rect x="28" y="186" width="64" height="28" rx="5" fill="#ff7627" /><polygon points="54,214 66,214 60,222" fill="#ff7627" /><text x="60" y="200" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">Agora</text></g>
+          <circle className="chart-point" cx="358" cy="32" r="7" style={{ animationDelay: '2.3s', stroke: '#43bae8', strokeWidth: 4 }} />
+          <g className="chart-tag" style={{ animationDelay: '2.3s' }}><rect x="240" y="6" width="100" height="52" rx="5" fill="#ff7627" /><polygon points="340,26 340,38 348,32" fill="#ff7627" /><text x="290" y="23" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">Após</text><text x="290" y="41" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">4 semanas</text></g>
+          <g className="ready-weeks"><text x="55" y="278" textAnchor="middle">Semana 1</text><text x="150" y="278" textAnchor="middle">Semana 2</text><text x="248" y="278" textAnchor="middle">Semana 3</text><text x="345" y="278" textAnchor="middle">Semana 4</text></g>
+        </svg>
+      </div>
+      <h2 className="plan-ready-title">Seu <span>Plano de Tai Chi na Cadeira</span> de 4 semanas está pronto!</h2>
+    </div>
+    <ContinueButton onClick={onContinue} />
+  </section>;
+}
 
 function CompleteScreen({ onRestart }: { onRestart: () => void }) { return <section className="complete-screen view-enter"><LanguagePill /><div className="complete-card"><span className="complete-mark"><Check size={34} /></span><h1>Seu plano personalizado está pronto!</h1><p>Suas respostas ajudam a montar uma jornada de Tai Chi na Cadeira feita para você.</p><ContinueButton onClick={onRestart} /></div></section>; }
 function LegalFooter() { return <footer className="quiz-footer">
@@ -508,26 +626,66 @@ function CheckoutModal({ plan, discount, onClose }: { plan: PurchasePlan; discou
   </div>;
 }
 
-function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; activity: string; targetWeight: string }) {
+function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gender: Gender; activity: string; targetWeight: string; currentBody: string }) {
   const [discount, setDiscount] = useState(0);
   const [spinOpen, setSpinOpen] = useState(false);
   const [spinPhase, setSpinPhase] = useState<'spinning' | 'won'>('spinning');
   const [rotation, setRotation] = useState(0);
   const [selectedPlanId, setSelectedPlanId] = useState('4week');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [headerSeconds, setHeaderSeconds] = useState(9 * 60 + 33);
-  const [bannerMs, setBannerMs] = useState(9 * 60 * 1000 + 33 * 1000 + 405);
+  const [remaining, setRemaining] = useState(TIMER_START_MS);
+  const [stuck, setStuck] = useState(false);
+  const [hideTop, setHideTop] = useState(false);
+  const [topHeight, setTopHeight] = useState(0);
+  const [storyIndex, setStoryIndex] = useState(0);
+  const [sliderIndex, setSliderIndex] = useState(0);
+
+  const slotRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const plan1Ref = useRef<HTMLDivElement>(null);
+  const plan2Ref = useRef<HTMLDivElement>(null);
+  const storiesRef = useRef<HTMLDivElement>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setSpinOpen(true), 2000);
     return () => window.clearTimeout(timeout);
   }, []);
+
+  // Cronômetro único (header + banner), sempre sincronizado
   useEffect(() => {
-    const interval = window.setInterval(() => setHeaderSeconds((current) => (current > 0 ? current - 1 : 9 * 60 + 33)), 1000);
+    let end = Date.now() + TIMER_START_MS;
+    const interval = window.setInterval(() => {
+      const left = end - Date.now();
+      if (left <= 0) { end = Date.now() + TIMER_START_MS; setRemaining(TIMER_START_MS); } else { setRemaining(left); }
+    }, 37);
     return () => window.clearInterval(interval);
   }, []);
+
+  // Header fixo no topo; some em "Seu Plano Personalizado está Pronto!" e volta em "Nossos usuários alcançam seus objetivos"; some de novo no segundo bloco
   useEffect(() => {
-    const interval = window.setInterval(() => setBannerMs((current) => (current > 0 ? current - 7 : 9 * 60 * 1000 + 33 * 1000 + 405)), 70);
+    const update = () => {
+      const slot = slotRef.current;
+      const bar = topRef.current;
+      if (!slot || !bar) return;
+      const isStuck = slot.getBoundingClientRect().top <= 0;
+      if (!isStuck) { const barHeight = bar.offsetHeight; setTopHeight((previous) => (previous === barHeight ? previous : barHeight)); }
+      setStuck(isStuck);
+      const h = bar.offsetHeight;
+      const top1 = plan1Ref.current ? plan1Ref.current.getBoundingClientRect().top : Infinity;
+      const topStories = storiesRef.current ? storiesRef.current.getBoundingClientRect().top : Infinity;
+      const top2 = plan2Ref.current ? plan2Ref.current.getBoundingClientRect().top : Infinity;
+      setHideTop((top1 <= h && topStories > h) || top2 <= h);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+
+  // Slide automático dos depoimentos (celular), a cada 4 segundos
+  useEffect(() => {
+    const interval = window.setInterval(() => setStoryIndex((current) => (current + 1) % successStories.length), 4000);
     return () => window.clearInterval(interval);
   }, []);
 
@@ -538,43 +696,33 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
   };
   const applyDiscount = () => { setDiscount(80); setSpinOpen(false); };
 
+  const slideStep = () => { const first = sliderRef.current?.children[0] as HTMLElement | undefined; return first ? first.offsetWidth + 12 : 212; };
+  const onSliderScroll = () => {
+    const el = sliderRef.current;
+    if (!el) return;
+    setSliderIndex(Math.min(appSliderImages.length - 1, Math.max(0, Math.round(el.scrollLeft / slideStep()))));
+  };
+  const goSlide = (index: number) => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const clamped = Math.min(appSliderImages.length - 1, Math.max(0, index));
+    el.scrollTo({ left: clamped * slideStep(), behavior: 'smooth' });
+  };
+
   const selectedPlan = purchasePlans.find((plan) => plan.id === selectedPlanId) ?? purchasePlans[1];
   const images = nowGoalImages[gender];
-  const bannerMinutes = Math.floor(bannerMs / 60000);
-  const bannerSeconds = Math.floor((bannerMs % 60000) / 1000);
-  const bannerMilliseconds = bannerMs % 1000;
+  const bodyOptions = gender === 'female' ? currentBodyFemale : currentBodyMale;
+  const bodyIdx = bodyOptions.findIndex((option) => option.label === currentBody);
+  const fatNow = bodyIdx >= 0 ? fatByBody[gender][bodyIdx] : gender === 'male' ? '21–27%' : '28–33%';
+  const levelNow = bodyIdx >= 0 ? 4 - bodyIdx : 3;
+  const timerMinutes = Math.floor(remaining / 60000);
+  const timerSeconds = Math.floor((remaining % 60000) / 1000);
+  const timerMilliseconds = Math.floor(remaining % 1000);
   const activityLabel = activity || 'Levemente ativo';
   const targetLabel = targetWeight ? `${targetWeight} kg` : '66 kg';
 
-  return <section className="purchase-screen view-enter">
-    <div className="purchase-marquee" aria-hidden="true"><div className="purchase-marquee-track">{Array.from({ length: 24 }, (_, index) => <span key={index}>⚡️Oferta Relâmpago</span>)}</div></div>
-    <header className="purchase-header">
-      <img className="purchase-logo" src={purchaseLogoImage} alt="Muscle Monster" />
-      <div className="purchase-countdown"><span>{discount > 0 ? '80% de desconto reservado para:' : 'Oferta reservada para:'}</span><strong>{padTwo(Math.floor(headerSeconds / 60))}<i>:</i>{padTwo(headerSeconds % 60)}</strong></div>
-      <button className="purchase-cta" type="button" onClick={() => setCheckoutOpen(true)}>PEGAR MEU PLANO</button>
-    </header>
-
-    <div className="purchase-compare">
-      <div className="purchase-compare-card">
-        <div className="purchase-compare-labels"><span>Agora</span><span>Seu Objetivo</span></div>
-        <div className="purchase-compare-people">
-          <span className="purchase-compare-arrow" style={{ backgroundImage: `url(${compareArrowImage})` }} aria-hidden="true" />
-          <div><img className="slide-in-left" src={images.now} alt="Você agora" /></div>
-          <div><img className="slide-in-right" src={images.goal} alt="Seu objetivo" /></div>
-        </div>
-      </div>
-      <div className="purchase-bodyfat">
-        <div className="purchase-bodyfat-item">
-          <small>Gordura corporal</small><strong>{images.fatNow}</strong><span className="purchase-bodyfat-line" /><small>Nível</small><LevelBar active={3} />
-        </div>
-        <span className="purchase-bodyfat-divider" aria-hidden="true" />
-        <div className="purchase-bodyfat-item">
-          <small>Gordura corporal</small><strong>{images.fatGoal}</strong><span className="purchase-bodyfat-line" /><small>Nível</small><LevelBar active={5} />
-        </div>
-      </div>
-    </div>
-
-    <div className="purchase-plan-ready">
+  const renderPlanBlock = (ref: RefObject<HTMLDivElement>) => <>
+    <div className="purchase-plan-ready" ref={ref}>
       <h2>Seu Plano Personalizado está Pronto!</h2>
       <p>Com base no seu nível de intensidade atual: <strong>✅ {activityLabel}</strong></p>
       <div className="purchase-plan-targets">
@@ -587,7 +735,7 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
     {discount > 0 && <div className="purchase-coupon-banner">
       <div className="purchase-coupon-off"><strong>{discount}%<small>off</small></strong><span>esperando por você!</span></div>
       <span className="purchase-coupon-separator" aria-hidden="true" />
-      <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span>{padTwo(bannerMinutes)}<i>:</i>{padTwo(bannerSeconds)}<i>:</i><em>{padThree(bannerMilliseconds)}</em></span></div>
+      <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span className="purchase-timer-box">{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}<i>:</i>{padThree(timerMilliseconds)}</span></div>
     </div>}
 
     <div className="purchase-sku">
@@ -600,12 +748,10 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
             {plan.popular && <span className="purchase-sku-flag">🎉MAIS POPULAR</span>}
             <span className="purchase-sku-circle" aria-hidden="true" />
             <span className="purchase-sku-content">
-              <span className="purchase-sku-top"><strong>{plan.name}</strong><span className="purchase-sku-price-group">{discount > 0 ? <><s>{formatBRL(plan.full)}</s><b>{formatBRL(plan.discounted)}</b></> : <b>{formatBRL(plan.full)}</b>}</span></span>
-              <span className="purchase-sku-perday">
-                <span className="purchase-sku-perday-price">{discount > 0 ? <><s>{formatBRL(fullPerDay)}</s>{formatBRL(discountedPerDay)}</> : formatBRL(fullPerDay)}</span>
-                <small>por dia</small>
-              </span>
+              <strong className="purchase-sku-name">{plan.name}</strong>
+              <span className="purchase-sku-price-group">{discount > 0 ? <><s>{formatBRL(plan.full)}</s><b>{formatBRL(plan.discounted)}</b></> : <b>{formatBRL(plan.full)}</b>}</span>
             </span>
+            <span className="purchase-sku-perday"><b>{formatBRL(discount > 0 ? discountedPerDay : fullPerDay)}</b><small>por dia</small></span>
           </button>;
         })}
       </div>
@@ -614,19 +760,56 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
       <p className="purchase-tip">Para evitar qualquer interrupção, você concorda que o plano selecionado será renovado automaticamente pelo preço cheio em períodos sucessivos e você será cobrado {formatBRL(49.99)} a cada 4 semanas. Cancele quando quiser.</p>
       <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
     </div>
+  </>;
 
-    <div className="purchase-stories">
-      <h2>Nossos usuários alcançam seus objetivos</h2>
-      <div className="purchase-stories-grid">
-        {successStories.map((story) => <article className="purchase-story" key={story.short}>
-          <div className="purchase-story-media"><img src={story.before} alt="Antes" /><img src={story.after} alt="Depois" /></div>
-          <div className="purchase-story-info">
-            <header><strong>{story.short}</strong><span>{story.date}</span></header>
-            <div className="purchase-story-rate"><img src={storyStarsImage} alt="5 estrelas" /><span><img src={storyUserImage} alt="" aria-hidden="true" />- {story.user}</span></div>
-            <p>{story.long}</p>
-          </div>
-        </article>)}
+  return <section className="purchase-screen">
+    <div className="purchase-top-slot" ref={slotRef} style={{ minHeight: topHeight || undefined }}>
+      <div className={`purchase-top${stuck ? ' stuck' : ''}${stuck && hideTop ? ' hidden' : ''}`} ref={topRef}>
+        <div className="purchase-marquee" aria-hidden="true"><div className="purchase-marquee-track">{Array.from({ length: 24 }, (_, index) => <span key={index}>⚡️Oferta Relâmpago</span>)}</div></div>
+        <header className="purchase-header">
+          <div className="purchase-countdown"><span>{discount > 0 ? '80% de desconto reservado para:' : 'Oferta reservada para:'}</span><strong>{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}</strong></div>
+          <button className="purchase-cta" type="button" onClick={() => setCheckoutOpen(true)}>PEGAR MEU PLANO</button>
+        </header>
       </div>
+    </div>
+
+    <div className="purchase-compare">
+      <div className="purchase-compare-card">
+        <div className="purchase-compare-labels"><span>Agora</span><span>Seu Objetivo</span></div>
+        <div className="purchase-compare-people">
+          <span className="purchase-compare-arrow" style={{ backgroundImage: `url(${compareArrowImage})` }} aria-hidden="true" />
+          <div><img className="slide-in-left" src={images.now} alt="Você agora" /></div>
+          <div><img className="slide-in-right" src={images.goal} alt="Seu objetivo" /></div>
+        </div>
+      </div>
+      <div className="purchase-bodyfat">
+        <div className="purchase-bodyfat-item">
+          <small>Gordura corporal</small><strong>{fatNow}</strong><span className="purchase-bodyfat-line" /><small>Nível</small><LevelBar active={levelNow} />
+        </div>
+        <span className="purchase-bodyfat-divider" aria-hidden="true" />
+        <div className="purchase-bodyfat-item">
+          <small>Gordura corporal</small><strong>{images.fatGoal}</strong><span className="purchase-bodyfat-line" /><small>Nível</small><LevelBar active={5} />
+        </div>
+      </div>
+    </div>
+
+    {renderPlanBlock(plan1Ref)}
+
+    <div className="purchase-stories" ref={storiesRef}>
+      <h2>Nossos usuários alcançam seus objetivos</h2>
+      <div className="purchase-stories-viewport">
+        <div className="purchase-stories-grid" style={{ '--story-index': storyIndex } as CSSProperties}>
+          {successStories.map((story) => <article className="purchase-story" key={story.short}>
+            <div className="purchase-story-media"><img src={story.before} alt="Antes" /><img src={story.after} alt="Depois" /></div>
+            <div className="purchase-story-info">
+              <header><strong>{story.short}</strong><span>{story.date}</span></header>
+              <div className="purchase-story-rate"><img src={storyStarsImage} alt="5 estrelas" /><span><img src={storyUserImage} alt="" aria-hidden="true" />- {story.user}</span></div>
+              <p>{story.long}</p>
+            </div>
+          </article>)}
+        </div>
+      </div>
+      <div className="purchase-stories-dots" aria-hidden="true">{successStories.map((story, index) => <span key={story.short} className={index === storyIndex ? 'active' : ''} />)}</div>
     </div>
 
     <div className="purchase-faq">
@@ -638,10 +821,14 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
 
     <div className="purchase-slider">
       <h2>Maximize seus resultados com nosso aplicativo fácil de usar</h2>
-      <div className="purchase-slider-track">
-        {appSliderImages.map((image, index) => <img key={image} src={image} alt={`Tela do aplicativo ${index + 1}`} loading="lazy" />)}
+      <div className="purchase-slider-track" ref={sliderRef} onScroll={onSliderScroll}>
+        {appSliderImages.map((image, index) => <img key={image} src={image} alt={`Tela do aplicativo ${index + 1}`} loading="lazy" draggable={false} />)}
       </div>
-      <div className="purchase-slider-dots" aria-hidden="true">{appSliderImages.map((image, index) => <span key={image} className={index === 2 ? 'active' : ''} />)}</div>
+      <div className="purchase-slider-controls">
+        <button type="button" className="purchase-slider-arrow" aria-label="Anterior" onClick={() => goSlide(sliderIndex - 1)} disabled={sliderIndex === 0}>‹</button>
+        <div className="purchase-slider-dots">{appSliderImages.map((image, index) => <button type="button" key={image} aria-label={`Ir para a tela ${index + 1}`} className={index === sliderIndex ? 'active' : ''} onClick={() => goSlide(index)} />)}</div>
+        <button type="button" className="purchase-slider-arrow" aria-label="Próximo" onClick={() => goSlide(sliderIndex + 1)} disabled={sliderIndex === appSliderImages.length - 1}>›</button>
+      </div>
     </div>
 
     <div className="purchase-love">
@@ -677,6 +864,8 @@ function PurchaseScreen({ gender, activity, targetWeight }: { gender: Gender; ac
       <img className="purchase-weekly-img" src={weeklyImage} alt="Plano semanal" loading="lazy" />
     </div>
 
+    {renderPlanBlock(plan2Ref)}
+
     <div className="purchase-money-back">
       <img src={moneyBackImage} alt="Garantia de devolução" loading="lazy" />
       <h2>Garantia de Devolução de 100% do Dinheiro</h2>
@@ -703,14 +892,14 @@ export default function App() {
   const [dreamWeight, setDreamWeight] = useState('');
   const [age, setAge] = useState('');
   const [ageGroup, setAgeGroup] = useState('');
-  const [bodyType, setBodyType] = useState('');
+  const [currentBody, setCurrentBody] = useState('');
   const [activity, setActivity] = useState('');
   const [eventDate, setEventDate] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const progressByScreen: Partial<Record<Screen, number>> = { gender: 1, goal: 2, tried: 4, 'body-type': 7, 'target-zones': 10, 'best-shape': 11, bends: 12, activity: 13, focus: 15, sleep: 16, diets: 17, height: 18, weight: 19, 'dream-weight': 20, 'age-input': 21, 'goal-now': 22 };
+  const progressByScreen: Partial<Record<Screen, number>> = { gender: 1, goal: 2, tried: 4, 'current-body': 6, 'body-type': 7, 'target-zones': 10, 'best-shape': 11, bends: 12, activity: 13, focus: 15, sleep: 16, diets: 17, height: 18, weight: 19, 'dream-weight': 20, 'age-input': 21, 'goal-now': 22 };
   const goBack = () => {
-    const previous: Partial<Record<Screen, Screen>> = { gender: 'age', 'gender-proof': 'gender', welcome: 'gender-proof', goal: 'welcome', tried: 'goal', 'tried-yes': 'tried', 'tried-no': 'tried', 'body-type': triedAnswer === 'yes' ? 'tried-yes' : 'tried-no', 'target-zones': 'body-type', 'chair-intro': 'target-zones', 'best-shape': 'chair-intro', bends: 'best-shape', activity: 'bends', 'ai-intro': 'activity', focus: 'ai-intro', sleep: 'focus', diets: 'sleep', height: 'diets', weight: 'height', 'dream-weight': 'weight', 'age-input': 'dream-weight', 'goal-now': 'age-input', 'profile-summary': 'goal-now', occasion: 'profile-summary', 'event-date': 'occasion', plan: 'event-date', 'app-promo': 'plan', purchase: 'app-promo' };
+    const previous: Partial<Record<Screen, Screen>> = { gender: 'age', 'gender-proof': 'gender', welcome: 'gender-proof', goal: 'welcome', tried: 'goal', 'tried-yes': 'tried', 'tried-no': 'tried', 'current-body': triedAnswer === 'yes' ? 'tried-yes' : 'tried-no', 'body-type': 'current-body', 'target-zones': 'body-type', 'chair-intro': 'target-zones', 'best-shape': 'chair-intro', bends: 'best-shape', activity: 'bends', 'ai-intro': 'activity', focus: 'ai-intro', sleep: 'focus', diets: 'sleep', height: 'diets', weight: 'height', 'dream-weight': 'weight', 'age-input': 'dream-weight', 'goal-now': 'age-input', 'profile-summary': 'goal-now', occasion: 'profile-summary', 'event-date': 'occasion', plan: 'event-date', 'app-promo': 'plan', 'plan-ready': 'app-promo', purchase: 'plan-ready' };
     const next = previous[screen];
     if (next) setScreen(next);
   };
@@ -724,17 +913,18 @@ export default function App() {
   };
   const toggleFocus = (label: string) => setFocus((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label]);
   const goHome = () => { setScreen('age'); setMenuOpen(false); };
-  const hideBack = screen === 'age' || screen === 'profile-summary' || screen === 'occasion' || screen === 'event-date' || screen === 'plan' || screen === 'analyzing' || screen === 'app-promo' || screen === 'purchase' || screen === 'complete';
+  const hideBack = screen === 'age' || screen === 'profile-summary' || screen === 'occasion' || screen === 'event-date' || screen === 'plan' || screen === 'analyzing' || screen === 'app-promo' || screen === 'plan-ready' || screen === 'purchase' || screen === 'complete';
 
   return <main className={`quiz-page screen-${screen}`}><Header menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((open) => !open)} showBack={!hideBack} onBack={goBack} progress={progressByScreen[screen]} />{menuOpen && <MenuPanel onClose={() => setMenuOpen(false)} onHome={goHome} />}
     {screen === 'age' && <AgeScreen onSelect={(label) => { setAgeGroup(label); setScreen('gender'); }} />}
     {screen === 'gender' && <GenderScreen onSelect={selectGender} />}
-    {screen === 'gender-proof' && <ProofScreen gender={gender} onContinue={() => setScreen('welcome')} />}
+    {screen === 'gender-proof' && <ProofScreen gender={gender} ageGroup={ageGroup} onContinue={() => setScreen('welcome')} />}
     {screen === 'welcome' && <WelcomeScreen gender={gender} onContinue={() => setScreen('goal')} />}
     {screen === 'goal' && <GoalScreen gender={gender} onSelect={() => setScreen('tried')} />}
     {screen === 'tried' && <TriedScreen onSelect={(answer) => { setTriedAnswer(answer); setScreen(answer === 'yes' ? 'tried-yes' : 'tried-no'); }} />}
-    {(screen === 'tried-yes' || screen === 'tried-no') && <TriedProofScreen answer={triedAnswer} gender={gender} onContinue={() => setScreen('body-type')} />}
-    {screen === 'body-type' && <BodyTypeScreen gender={gender} onSelect={(label) => { setBodyType(label); setScreen('target-zones'); }} />}
+    {(screen === 'tried-yes' || screen === 'tried-no') && <TriedProofScreen answer={triedAnswer} gender={gender} onContinue={() => setScreen('current-body')} />}
+    {screen === 'current-body' && <CurrentBodyScreen gender={gender} onSelect={(label) => { setCurrentBody(label); setScreen('body-type'); }} />}
+    {screen === 'body-type' && <BodyTypeScreen gender={gender} onSelect={() => setScreen('target-zones')} />}
     {screen === 'target-zones' && <TargetZonesScreen gender={gender} selectedZones={targetZones} onToggle={toggleTargetZone} onContinue={() => setScreen('chair-intro')} />}
     {screen === 'chair-intro' && <ChairIntroScreen gender={gender} onContinue={() => setScreen('best-shape')} />}
     {screen === 'best-shape' && <ChoiceListScreen title="Há quanto tempo você esteve na melhor forma da sua vida?" options={lastShapeOptions} onSelect={() => setScreen('bends')} />}
@@ -749,14 +939,14 @@ export default function App() {
     {screen === 'dream-weight' && <DreamWeightScreen dreamWeight={dreamWeight} onChange={setDreamWeight} currentWeight={weight} onContinue={() => setScreen('age-input')} />}
     {screen === 'age-input' && <AgeInputScreen age={age} onChange={setAge} onContinue={() => setScreen('goal-now')} />}
     {screen === 'goal-now' && <GoalNowScreen onContinue={() => setScreen('profile-summary')} />}
-    {screen === 'profile-summary' && <ProfileSummaryScreen gender={gender} ageGroup={ageGroup} bodyType={bodyType} activity={activity} height={height} weight={weight} onContinue={() => setScreen('occasion')} />}
+    {screen === 'profile-summary' && <ProfileSummaryScreen gender={gender} ageGroup={ageGroup} currentBody={currentBody} activity={activity} height={height} weight={weight} onContinue={() => setScreen('occasion')} />}
     {screen === 'occasion' && <OccasionScreen onSelect={() => setScreen('event-date')} />}
     {screen === 'event-date' && <EventDateScreen value={eventDate} onChange={setEventDate} onContinue={() => setScreen('plan')} onSkip={() => setScreen('plan')} />}
     {screen === 'plan' && <PlanScreen currentWeight={weight} targetWeight={dreamWeight} eventDate={eventDate} onContinue={() => setScreen('analyzing')} />}
     {screen === 'analyzing' && <AnalyzingScreen onFinish={() => setScreen('app-promo')} />}
-    {screen === 'app-promo' && <AppPromo onContinue={() => setScreen('purchase')} />}
-    {screen === 'purchase' && <PurchaseScreen gender={gender} activity={activity} targetWeight={dreamWeight} />}
+    {screen === 'app-promo' && <AppPromo onContinue={() => setScreen('plan-ready')} />}
+    {screen === 'plan-ready' && <PlanReadyScreen onContinue={() => setScreen('purchase')} />}
+    {screen === 'purchase' && <PurchaseScreen gender={gender} activity={activity} targetWeight={dreamWeight} currentBody={currentBody} />}
     {screen === 'complete' && <CompleteScreen onRestart={goHome} />}
-    {screen !== 'age' && screen !== 'profile-summary' && screen !== 'occasion' && screen !== 'event-date' && screen !== 'plan' && screen !== 'analyzing' && screen !== 'app-promo' && screen !== 'purchase' && screen !== 'complete' }
   </main>;
 }
