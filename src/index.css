@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -610,4 +611,21 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .spin-wheel-wrap { width: 232px; height: 232px; }
   .spin-modal h2 { font-size: 21px; }
   .checkout-modal { width: 100%; }
+}
+
+/* Requested precision fixes */
+.body-figure .zone-glow.female-left-shift { transform: translateX(-30px); }
+.body-figure .zone-glow.female-left-shift.active { transform: translateX(-30px) scale(1.06); }
+.purchase-top.stuck { will-change: transform; transition: none; }
+.purchase-coupon-banner { position: relative; min-height: 78px; border: 2px dashed rgba(255,107,53,.45); background: linear-gradient(105deg,#ffd7b6 0%,#fff0dc 58%,#ffe0c5 100%); }
+.purchase-coupon-banner::before, .purchase-coupon-banner::after { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: #f6f6fb; content: ''; transform: translateY(-50%); }
+.purchase-coupon-banner::before { left: -9px; }
+.purchase-coupon-banner::after { right: -9px; }
+.spin-pointer { position: absolute; z-index: 3; top: -20px; left: 50%; width: 0; height: 0; border-right: 18px solid transparent; border-left: 18px solid transparent; border-top: 42px solid #ff6b35; filter: drop-shadow(0 3px 3px rgba(70,51,29,.28)); transform: translateX(-50%); }
+.continue-button { position: sticky; bottom: 10px; z-index: 10; flex-shrink: 0; }
+@media (max-width: 560px) {
+  .quiz-page { overflow-x: hidden; overflow-y: auto; }
+  .continue-button { position: sticky; bottom: 8px; box-shadow: 0 5px 16px rgba(214,81,42,.28); }
+  .purchase-compare-arrow { width: 56px; height: 56px; }
+  .purchase-coupon-banner { gap: 10px; padding: 12px 14px; }
 }
