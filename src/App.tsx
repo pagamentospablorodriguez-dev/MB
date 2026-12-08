@@ -71,17 +71,32 @@ const allZones: Record<Gender, ZoneId[]> = {
   female: ['armsShoulders', 'chest', 'abs', 'back', 'glutes', 'legs'],
 };
 
-// Posição (em % da imagem do corpo) de cada brilho. Se algum ficar fora do lugar, ajuste só os números daqui.
-const zoneSpots: Record<ZoneId, Spot[]> = {
-  armsShoulders: [
-    { top: 19, left: 10, width: 22, height: 26 },
-    { top: 19, left: 68, width: 22, height: 26 },
-  ],
-  chest: [{ top: 21, left: 32, width: 36, height: 11 }],
-  abs: [{ top: 33, left: 35, width: 30, height: 12 }],
-  back: [{ top: 21, left: 29, width: 42, height: 27 }],
-  glutes: [{ top: 47, left: 29, width: 42, height: 11 }],
-  legs: [{ top: 58, left: 25, width: 50, height: 38 }],
+// Posição (em % da PRÓPRIA imagem do corpo — o contêiner agora tem exatamente a proporção da imagem) de cada brilho.
+// Cada gênero tem seus pontos. Se algum ficar fora do lugar, ajuste só os números daqui.
+const zoneSpots: Record<Gender, Record<ZoneId, Spot[]>> = {
+  female: {
+    // um braço só (o que está com a mão na cintura)
+    armsShoulders: [{ top: 18, left: 3, width: 36, height: 24 }],
+    chest: [{ top: 24, left: 38, width: 34, height: 10 }],
+    abs: [{ top: 34, left: 38, width: 33, height: 11 }],
+    back: [{ top: 22, left: 55, width: 26, height: 24 }],
+    glutes: [{ top: 46, left: 42, width: 36, height: 11 }],
+    legs: [
+      { top: 52, left: 34, width: 50, height: 20 },
+      { top: 72, left: 22, width: 44, height: 22 },
+    ],
+  },
+  male: {
+    armsShoulders: [{ top: 17, left: 1, width: 32, height: 26 }],
+    chest: [{ top: 22, left: 33, width: 38, height: 11 }],
+    abs: [{ top: 34, left: 33, width: 37, height: 12 }],
+    back: [],
+    glutes: [{ top: 47, left: 30, width: 42, height: 11 }],
+    legs: [
+      { top: 56, left: 26, width: 48, height: 22 },
+      { top: 76, left: 24, width: 46, height: 18 },
+    ],
+  },
 };
 
 const lastShapeOptions: ImageOption[] = [
@@ -221,6 +236,7 @@ const fatWomanImage = 'https://video.musclemonster.fit/webfunnel/c3/de/c3de20214
 const fatImages: Record<Gender, string> = { male: fatManImage, female: fatWomanImage };
 const riskImage = 'https://dailyyogaappimage.dailyyoga.com/fe/18/fe18bb472afb4cbf9143ab7d833b3fef.webp';
 const ageInfoImage = 'https://video.musclemonster.fit/webfunnel/1f/03/1f03cc8af9aba2eda81e6e4d5fde44aa.png';
+const heightInfoImage = 'https://video.musclemonster.fit/webfunnel/e4/1a/e41a32eda14f2b032a9b35dbac0ca4ff.png';
 
 // ===== Purchase page assets =====
 const compareArrowImage = 'https://dailyyogaappimage.dailyyoga.com/71/79/7179dc0690655f914f8d2b205b09a651.png';
@@ -232,7 +248,6 @@ const moneyBackImage = 'https://dailyyogaappimage.dailyyoga.com/a8/dc/a8dc01451f
 const storyStarsImage = 'https://dailyyogaappimage.dailyyoga.com/56/2d/562d88940f26341cfb559cf622f47f9d.png';
 const storyUserImage = 'https://dailyyogaappimage.dailyyoga.com/ea/43/ea4341eb9f3c712a51ad210a1a117952.webp';
 const wheelPointerImage = 'https://dailyyogaappimage.dailyyoga.com/05/24/0524aa3f5cbd3315acb57d3aa4717b0a.webp';
-const wheelFaceImage = 'https://dailyyogaappimage.dailyyoga.com/76/c9/76c9a0ea549df0a503cc667fcb5feba3.webp';
 const wheelGlowImage = 'https://dailyyogaappimage.dailyyoga.com/3d/e8/3de8c9069a7e97913a291790767e50c0.png';
 const wheatLeftImage = 'https://dailyyogaappimage.dailyyoga.com/1b/38/1b385ffa1b50578e54fefb54b53193b6.webp';
 const wheatRightImage = 'https://dailyyogaappimage.dailyyoga.com/ad/fd/adfd4e59646d91b1c9630717bf198427.webp';
@@ -248,13 +263,13 @@ const reviewSourceImage = 'https://dailyyogaappimage.dailyyoga.com/ec/ab/ecaba74
 
 const nowGoalImages: Record<Gender, { now: string; goal: string; fatGoal: string }> = {
   male: {
-    now: fatManImage,
-    goal: 'https://video.musclemonster.fit/webfunnel/0e/8f/0e8fcde24e349656c64916a946fdd844.webp',
+    now: 'https://video.musclemonster.fit/webfunnel/69/1a/691af99b8e5359c3894a70a8ff8cc028.webp',
+    goal: 'https://video.musclemonster.fit/webfunnel/dc/00/dc00d9a4e239f5e9bb89d91f36e1aff8.webp',
     fatGoal: '8–12%',
   },
   female: {
-    now: 'https://video.musclemonster.fit/webfunnel/15/35/15353c137a6ede9933706e048b65459d.webp',
-    goal: 'https://video.musclemonster.fit/webfunnel/e1/ab/e1aba100ba51a01bbbb16887532a5a85.webp',
+    now: 'https://video.musclemonster.fit/webfunnel/c3/de/c3de2021432e021c91625f92fbf0c82d.webp',
+    goal: 'https://video.musclemonster.fit/webfunnel/3a/8c/3a8ce95465688298e66dbb78724465e5.webp',
     fatGoal: '18–24%',
   },
 };
@@ -341,6 +356,29 @@ const purchasePlans: PurchasePlan[] = [
 
 const TIMER_START_MS = (9 * 60 + 33) * 1000 + 405;
 
+// ===== Roleta de desconto =====
+type WheelSegment = { lines: string[]; fill: string; color: string };
+const WHEEL_SEGMENTS: WheelSegment[] = [
+  { lines: ['16%', 'OFF'], fill: '#ff9a5b', color: '#ffffff' },
+  { lines: ['Boa', 'tentativa'], fill: '#fff4ea', color: '#17223e' },
+  { lines: ['40%', 'OFF'], fill: '#ff7a3d', color: '#ffffff' },
+  { lines: ['Boa', 'tentativa'], fill: '#fff4ea', color: '#17223e' },
+  { lines: ['JACKPOT'], fill: '#e8412a', color: '#ffffff' },
+  { lines: ['Boa', 'tentativa'], fill: '#fff4ea', color: '#17223e' },
+];
+const WHEEL_JACKPOT_INDEX = 4;
+// Ângulo (em graus, sentido horário a partir do topo) do centro do JACKPOT = 240°. Para ele parar sob o ponteiro (topo),
+// a roleta precisa girar um valor que, somado a 240, dê múltiplo de 360 → 120 (+ voltas completas).
+const WHEEL_FINAL_ROTATION = 360 * 6 + (360 - WHEEL_JACKPOT_INDEX * 60) + 6;
+const WHEEL_SPIN_MS = 8000;
+const WHEEL_AUTO_SPIN_DELAY_MS = 3000;
+const PURCHASE_OFFER_DELAY_MS = 6000;
+
+const wheelPoint = (angle: number, radius: number) => {
+  const rad = (angle * Math.PI) / 180;
+  return `${(100 + radius * Math.sin(rad)).toFixed(2)} ${(100 - radius * Math.cos(rad)).toFixed(2)}`;
+};
+
 const formatBRL = (value: number) => `R$${value.toFixed(2).replace('.', ',')}`;
 const padTwo = (value: number) => String(value).padStart(2, '0');
 const padThree = (value: number) => String(value).padStart(3, '0');
@@ -398,7 +436,7 @@ function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: (label
 
 function BodyFigure({ gender, selectedZones }: { gender: Gender; selectedZones: ZoneId[] }) {
   const active = new Set(selectedZones);
-  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
+  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[gender][zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
 }
 
 function TargetZonesScreen({ gender, selectedZones, onToggle, onContinue }: { gender: Gender; selectedZones: ZoneId[]; onToggle: (id: ZoneOption['id']) => void; onContinue: () => void }) {
@@ -436,7 +474,7 @@ function NumberInputScreen({ question, unit, unitToggle, value, onChange, min, m
   return <section className={`choice-screen measure-screen ${buttonAtBottom ? 'measure-bottom-button' : ''} ${className} view-enter`}><LanguagePill /><h1>{question}</h1>{unitToggle[0] && <UnitToggle first={unitToggle[0]} second={unitToggle[1]} />}<div className="measure-input-wrap"><input className="measure-input" type="number" inputMode="numeric" min={min} max={max} placeholder="0" value={value} onChange={(event) => onChange(event.target.value)} aria-label={question} /><span className="measure-unit">{unit}</span></div>{helper && <p className="measure-helper">{helper}</p>}{info}<ContinueButton onClick={onContinue} disabled={!isValid} /></section>;
 }
 
-function HeightScreen({ height, onChange, onContinue }: { height: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua altura?" unit="cm" unitToggle={['FT' ,'CM']} value={height} onChange={onChange} min={90} max={243} helper="Insira um valor de 90 cm a 243 cm" info={<MeasureInfoCard title="Calculando seu índice de massa corporal (IMC)">O IMC é uma ferramenta comum para avaliar o risco de diversos problemas de saúde.</MeasureInfoCard>} onContinue={onContinue} />; }
+function HeightScreen({ height, onChange, onContinue }: { height: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua altura?" unit="cm" unitToggle={['FT' ,'CM']} value={height} onChange={onChange} min={90} max={243} helper="Insira um valor de 90 cm a 243 cm" info={<MeasureInfoCard title="Calculando seu índice de massa corporal (IMC)" image={heightInfoImage}>O IMC é uma ferramenta comum para avaliar o risco de diversos problemas de saúde.</MeasureInfoCard>} onContinue={onContinue} />; }
 function getBmiCategory(bmi: number): BmiCategory { if (bmi < 18.5) return 'underweight'; if (bmi < 25) return 'normal'; return 'overweight'; }
 function getBmiLevel(bmi: number) {
   if (bmi < 18.5) return { label: 'Abaixo do peso', color: '#3293de', bg: '#dbefff' };
@@ -488,9 +526,15 @@ function ProfileSummaryScreen({ gender, ageGroup, currentBody, activity, height,
 
 function OccasionScreen({ onSelect }: { onSelect: (label: string) => void }) { return <section className="occasion-screen choice-screen view-enter"><LanguagePill /><h1>Existe alguma ocasião especial se aproximando?</h1><p className="occasion-subtitle">Com motivação, seus objetivos ficarão mais fáceis de alcançar.</p><div className="occasion-list">{occasionOptions.map((option) => <button className="choice-card occasion-card" key={option.label} type="button" onClick={() => onSelect(option.label)}><span className="choice-text"><strong>{option.label}</strong></span><img src={option.image} alt="" aria-hidden="true" /></button>)}</div></section>; }
 
+// Converte "2026-12-25" (valor interno do <input type="date">) em "25/12/2026" (formato Brasil)
+const formatDateBR = (iso: string) => {
+  const [year, month, day] = iso.split('-');
+  return year && month && day ? `${day}/${month}/${year}` : '';
+};
+
 function EventDateScreen({ value, onChange, onContinue, onSkip }: { value: string; onChange: (value: string) => void; onContinue: () => void; onSkip: () => void }) {
   const today = new Date().toISOString().slice(0, 10);
-  return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><input className="date-input" type="date" min={today} value={value} onChange={(event) => onChange(event.target.value)} onClick={(event) => { try { (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* alguns navegadores não permitem */ } }} aria-label="Data do evento" /><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
+  return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><div className="date-field"><span className={`date-display${value ? ' filled' : ''}`}>{value ? formatDateBR(value) : 'dd/mm/aaaa'}</span><input className="date-input" type="date" lang="pt-BR" min={today} value={value} onChange={(event) => onChange(event.target.value)} onClick={(event) => { try { (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* alguns navegadores não permitem */ } }} aria-label="Data do evento (dd/mm/aaaa)" /></div><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
 }
 
 function PlanChart({ current, target }: { current: number; target: number }) {
@@ -538,25 +582,26 @@ function AiIntroScreen({ gender, onContinue }: { gender: Gender; onContinue: () 
 function AppPromo({ onContinue }: { onContinue: () => void }) { return <section className="app-promo-screen view-enter"><LanguagePill /><div className="app-promo-layout"><div className="app-promo-copy"><img className="number-one-image" src={numberOneImage} alt="Aplicativo fitness número um" /><h1>Comece sua jornada de Tai Chi na Cadeira agora!</h1><p>A escolha de milhões para se movimentar melhor, ganhar confiança e cuidar do corpo todos os dias.</p></div><img className="app-promo-photo" src={promoImage} alt="Homem sorrindo com o aplicativo" /></div><p className="save-data-copy">Crie uma conta para salvar seus dados</p><ContinueButton onClick={onContinue} /></section>; }
 
 function PlanReadyScreen({ onContinue }: { onContinue: () => void }) {
+  // O peso começa no topo (Agora) e DESCE até a Semana 4
   return <section className="plan-ready-screen view-enter"><LanguagePill />
     <div className="plan-ready-body">
       <h1 className="plan-ready-heading">Seu Peso</h1>
       <div className="ready-chart">
         <svg viewBox="0 0 420 290" role="img" aria-label="Gráfico de progresso em 4 semanas">
           <defs>
-            <linearGradient id="ready-line" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stopColor="#ff3b1f" /><stop offset=".3" stopColor="#ff9b2f" /><stop offset=".55" stopColor="#f4df25" /><stop offset=".78" stopColor="#52e0b8" /><stop offset="1" stopColor="#43bae8" /></linearGradient>
+            <linearGradient id="ready-line" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#ff3b1f" /><stop offset=".3" stopColor="#ff9b2f" /><stop offset=".55" stopColor="#f4df25" /><stop offset=".78" stopColor="#52e0b8" /><stop offset="1" stopColor="#43bae8" /></linearGradient>
             <linearGradient id="ready-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f2a0a8" stopOpacity=".55" /><stop offset="1" stopColor="#f6c7a6" stopOpacity=".05" /></linearGradient>
             <clipPath id="ready-clip"><rect x="0" y="0" width="0" height="290"><animate attributeName="width" from="0" to="420" dur="2.6s" begin="0s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1" /></rect></clipPath>
           </defs>
-          <g className="ready-grid"><path d="M20 32H400" /><path d="M20 92H400" /><path d="M20 152H400" /><path d="M20 212H400" /><path d="M20 252H400" /><path d="M60 232V252" /><path d="M358 32V252" /></g>
+          <g className="ready-grid"><path d="M20 32H400" /><path d="M20 92H400" /><path d="M20 152H400" /><path d="M20 212H400" /><path d="M20 252H400" /><path d="M60 32V252" /><path d="M358 32V252" /></g>
           <g clipPath="url(#ready-clip)">
-            <path d="M60 232 C95 228, 105 215, 130 180 C155 145, 175 118, 215 112 C255 108, 285 112, 310 92 C330 76, 345 50, 358 32 L358 252 L60 252 Z" fill="url(#ready-fill)" />
-            <path d="M60 232 C95 228, 105 215, 130 180 C155 145, 175 118, 215 112 C255 108, 285 112, 310 92 C330 76, 345 50, 358 32" fill="none" stroke="url(#ready-line)" strokeWidth="5" strokeLinecap="round" />
+            <path d="M60 32 C95 36, 105 49, 130 84 C155 119, 175 146, 215 152 C255 156, 285 152, 310 172 C330 188, 345 214, 358 232 L358 252 L60 252 Z" fill="url(#ready-fill)" />
+            <path d="M60 32 C95 36, 105 49, 130 84 C155 119, 175 146, 215 152 C255 156, 285 152, 310 172 C330 188, 345 214, 358 232" fill="none" stroke="url(#ready-line)" strokeWidth="5" strokeLinecap="round" />
           </g>
-          <circle className="chart-point" cx="60" cy="232" r="7" style={{ animationDelay: '0.1s', stroke: '#fa3b24', strokeWidth: 4 }} />
-          <g className="chart-tag" style={{ animationDelay: '0.2s' }}><rect x="28" y="186" width="64" height="28" rx="5" fill="#ff7627" /><polygon points="54,214 66,214 60,222" fill="#ff7627" /><text x="60" y="200" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">Agora</text></g>
-          <circle className="chart-point" cx="358" cy="32" r="7" style={{ animationDelay: '2.3s', stroke: '#43bae8', strokeWidth: 4 }} />
-          <g className="chart-tag" style={{ animationDelay: '2.3s' }}><rect x="240" y="6" width="100" height="52" rx="5" fill="#ff7627" /><polygon points="340,26 340,38 348,32" fill="#ff7627" /><text x="290" y="23" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">Após</text><text x="290" y="41" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">4 semanas</text></g>
+          <circle className="chart-point" cx="60" cy="32" r="7" style={{ animationDelay: '0.1s', stroke: '#fa3b24', strokeWidth: 4 }} />
+          <g className="chart-tag" style={{ animationDelay: '0.2s' }}><rect x="28" y="50" width="64" height="28" rx="5" fill="#ff7627" /><polygon points="54,50 66,50 60,42" fill="#ff7627" /><text x="60" y="64" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">Agora</text></g>
+          <circle className="chart-point" cx="358" cy="232" r="7" style={{ animationDelay: '2.3s', stroke: '#43bae8', strokeWidth: 4 }} />
+          <g className="chart-tag" style={{ animationDelay: '2.3s' }}><rect x="228" y="210" width="100" height="44" rx="5" fill="#ff7627" /><polygon points="328,226 328,238 346,232" fill="#ff7627" /><text x="278" y="224" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">Após</text><text x="278" y="241" textAnchor="middle" dominantBaseline="central" fontSize="14" fontWeight="700" fill="#fff">4 semanas</text></g>
           <g className="ready-weeks"><text x="55" y="278" textAnchor="middle">Semana 1</text><text x="150" y="278" textAnchor="middle">Semana 2</text><text x="248" y="278" textAnchor="middle">Semana 3</text><text x="345" y="278" textAnchor="middle">Semana 4</text></g>
         </svg>
       </div>
@@ -574,30 +619,38 @@ function LevelBar({ active }: { active: number }) {
   return <div className="compare-level-bar">{[0, 1, 2, 3, 4].map((index) => <span key={index} style={{ opacity: index < active ? 1 : 0.3 }} />)}</div>;
 }
 
-function SpinWheelModal({ phase, rotation, onSpin, onClose }: { phase: 'spinning' | 'won'; rotation: number; onSpin: () => void; onClose: () => void }) {
+function WheelFace() {
+  return <svg className="spin-wheel-svg" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="99" fill="#ff6b35" />
+    {WHEEL_SEGMENTS.map((segment, index) => {
+      const center = index * 60;
+      const path = `M100 100 L${wheelPoint(center - 30, 94)} A94 94 0 0 1 ${wheelPoint(center + 30, 94)} Z`;
+      const ys = segment.lines.length === 2 ? [33, 46] : [40];
+      return <g key={index}>
+        <path d={path} fill={segment.fill} stroke="#ffffff" strokeWidth="1.5" />
+        {segment.lines.map((text, lineIndex) => <text key={lineIndex} transform={`rotate(${center} 100 100)`} x="100" y={ys[lineIndex]} textAnchor="middle" dominantBaseline="central" fontSize={segment.lines.length === 1 ? 12 : 11} fontWeight="800" fill={segment.color}>{text}</text>)}
+      </g>;
+    })}
+    <circle cx="100" cy="100" r="94" fill="none" stroke="#ffffff" strokeWidth="2" />
+  </svg>;
+}
+
+function SpinWheelModal({ phase, rotation, onSpin, onClaim }: { phase: 'ready' | 'spinning' | 'won'; rotation: number; onSpin: () => void; onClaim: () => void }) {
+  const won = phase === 'won';
   return <div className="spin-overlay" role="dialog" aria-modal="true" aria-label="Roleta de desconto">
     <div className="spin-modal">
-      <button className="spin-close" type="button" aria-label="Fechar" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
-      {phase === 'spinning'
-        ? <>
-          <h2>Gire e ganhe um <span>Desconto Extra</span> de até 80%</h2>
-          <div className="spin-wheel-wrap">
-            <img className="spin-glow" src={wheelGlowImage} alt="" aria-hidden="true" />
-            <img className="spin-wheel" src={wheelFaceImage} alt="Roleta de descontos" style={{ transform: `rotate(${rotation}deg)` }} />
-            <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
-          </div>
-          <button className="spin-button" type="button" onClick={onSpin} disabled>GIRANDO...</button>
-        </>
-        : <>
-          <h2 className="spin-won-title">Parabéns! 🎉</h2>
-          <p className="spin-won-text">Você ganhou o <span>Maior Desconto Extra</span> 80%!</p>
-          <div className="spin-wheel-wrap spin-wheel-wrap--won">
-            <img className="spin-glow" src={wheelGlowImage} alt="" aria-hidden="true" />
-            <img className="spin-wheel" src={wheelFaceImage} alt="Roleta de descontos" style={{ transform: `rotate(${rotation}deg)` }} />
-            <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
-          </div>
-          <button className="spin-button" type="button" onClick={onClose}>ENTENDI</button>
-        </>}
+      {won && <p className="spin-congrats">Parabéns! 🎉</p>}
+      <h2>{won ? <>Você ganhou o <span>Maior Desconto Extra</span> 80%!</> : <>Gire e ganhe um <span>Desconto Extra</span> de até 80%</>}</h2>
+      <div className="spin-wheel-wrap">
+        <img className="spin-glow" src={wheelGlowImage} alt="" aria-hidden="true" />
+        <div className="spin-wheel" style={{ transform: `rotate(${rotation}deg)`, transition: phase === 'ready' ? 'none' : `transform ${WHEEL_SPIN_MS}ms cubic-bezier(.12,.62,.16,1)` }}><WheelFace /></div>
+        <span className="spin-gift" aria-hidden="true">🎁</span>
+        <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
+      </div>
+      {won && <p className="spin-note">O desconto será adicionado automaticamente ao primeiro período de cobrança</p>}
+      {won
+        ? <button className="spin-button" type="button" onClick={onClaim}>OBTER MEU DESCONTO</button>
+        : <button className="spin-button" type="button" onClick={onSpin} disabled={phase === 'spinning'}>{phase === 'spinning' ? 'GIRANDO...' : 'GIRAR (2)'}</button>}
     </div>
   </div>;
 }
@@ -628,8 +681,9 @@ function CheckoutModal({ plan, discount, onClose }: { plan: PurchasePlan; discou
 
 function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gender: Gender; activity: string; targetWeight: string; currentBody: string }) {
   const [discount, setDiscount] = useState(0);
+  const [revealed, setRevealed] = useState(false);
   const [spinOpen, setSpinOpen] = useState(false);
-  const [spinPhase, setSpinPhase] = useState<'spinning' | 'won'>('spinning');
+  const [spinPhase, setSpinPhase] = useState<'ready' | 'spinning' | 'won'>('ready');
   const [rotation, setRotation] = useState(0);
   const [selectedPlanId, setSelectedPlanId] = useState('4week');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -644,23 +698,42 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   const topRef = useRef<HTMLDivElement>(null);
   const plan1Ref = useRef<HTMLDivElement>(null);
   const plan2Ref = useRef<HTMLDivElement>(null);
+  const offerRef = useRef<HTMLDivElement>(null);
   const storiesRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
+  const spinTimer = useRef<number | undefined>(undefined);
 
+  // Nos primeiros 6 segundos não existe oferta relâmpago, header do timer nem banner de 80%.
+  // Passou 6s: aparece a roleta (fundo desfocado) e, junto, tudo isso aparece por trás.
   useEffect(() => {
-    const timeout = window.setTimeout(() => setSpinOpen(true), 2000);
+    const timeout = window.setTimeout(() => { setRevealed(true); setSpinOpen(true); }, PURCHASE_OFFER_DELAY_MS);
     return () => window.clearTimeout(timeout);
   }, []);
 
-  // Cronômetro único (header + banner), sempre sincronizado
+  // Roleta gira sozinha 3 segundos depois de aparecer, gira ~8s e cai no JACKPOT
   useEffect(() => {
+    if (!spinOpen || spinPhase !== 'ready') return;
+    const timeout = window.setTimeout(() => {
+      setSpinPhase('spinning');
+      setRotation(WHEEL_FINAL_ROTATION);
+      spinTimer.current = window.setTimeout(() => setSpinPhase('won'), WHEEL_SPIN_MS + 300);
+    }, WHEEL_AUTO_SPIN_DELAY_MS);
+    return () => window.clearTimeout(timeout);
+  }, [spinOpen, spinPhase]);
+
+  useEffect(() => () => { if (spinTimer.current !== undefined) window.clearTimeout(spinTimer.current); }, []);
+
+  // Cronômetro único (header + banner), sempre sincronizado — começa quando a oferta aparece
+  useEffect(() => {
+    if (!revealed) return;
     let end = Date.now() + TIMER_START_MS;
+    setRemaining(TIMER_START_MS);
     const interval = window.setInterval(() => {
       const left = end - Date.now();
       if (left <= 0) { end = Date.now() + TIMER_START_MS; setRemaining(TIMER_START_MS); } else { setRemaining(left); }
     }, 37);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [revealed]);
 
   // Header fixo no topo; some em "Seu Plano Personalizado está Pronto!" e volta em "Nossos usuários alcançam seus objetivos"; some de novo no segundo bloco
   useEffect(() => {
@@ -681,7 +754,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
-  }, []);
+  }, [revealed]);
 
   // Slide automático dos depoimentos (celular), a cada 4 segundos
   useEffect(() => {
@@ -689,12 +762,19 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
     return () => window.clearInterval(interval);
   }, []);
 
+  // Clique manual em "GIRAR (2)" (antes dos 3 segundos automáticos)
   const spin = () => {
+    if (spinPhase !== 'ready') return;
     setSpinPhase('spinning');
-    setRotation((current) => current + 1980);
-    window.setTimeout(() => setSpinPhase('won'), 4400);
+    setRotation(WHEEL_FINAL_ROTATION);
+    spinTimer.current = window.setTimeout(() => setSpinPhase('won'), WHEEL_SPIN_MS + 300);
   };
-  const applyDiscount = () => { setDiscount(80); setSpinOpen(false); };
+  // "OBTER MEU DESCONTO": aplica 80%, fecha a roleta e rola até o "80% off esperando por você" centralizando os planos
+  const applyDiscount = () => {
+    setDiscount(80);
+    setSpinOpen(false);
+    window.setTimeout(() => offerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  };
 
   const slideStep = () => { const first = sliderRef.current?.children[0] as HTMLElement | undefined; return first ? first.offsetWidth + 12 : 212; };
   const onSliderScroll = () => {
@@ -721,7 +801,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   const activityLabel = activity || 'Levemente ativo';
   const targetLabel = targetWeight ? `${targetWeight} kg` : '66 kg';
 
-  const renderPlanBlock = (ref: RefObject<HTMLDivElement>) => <>
+  const renderPlanBlock = (ref: RefObject<HTMLDivElement>, offer?: RefObject<HTMLDivElement>) => <>
     <div className="purchase-plan-ready" ref={ref}>
       <h2>Seu Plano Personalizado está Pronto!</h2>
       <p>Com base no seu nível de intensidade atual: <strong>✅ {activityLabel}</strong></p>
@@ -732,38 +812,40 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
       </div>
     </div>
 
-    {discount > 0 && <div className="purchase-coupon-banner">
-      <div className="purchase-coupon-off"><strong>{discount}%<small>off</small></strong><span>esperando por você!</span></div>
-      <span className="purchase-coupon-separator" aria-hidden="true" />
-      <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span className="purchase-timer-box">{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}<i>:</i>{padThree(timerMilliseconds)}</span></div>
-    </div>}
+    <div className="purchase-offer" ref={offer}>
+      {revealed && <div className="purchase-coupon-banner">
+        <div className="purchase-coupon-off"><strong>80%<small>off</small></strong><span>esperando por você!</span></div>
+        <span className="purchase-coupon-separator" aria-hidden="true" />
+        <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span className="purchase-timer-box">{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}<i>:</i>{padThree(timerMilliseconds)}</span></div>
+      </div>}
 
-    <div className="purchase-sku">
-      <div className="purchase-sku-list">
-        {purchasePlans.map((plan) => {
-          const isSelected = plan.id === selectedPlanId;
-          const fullPerDay = plan.full / plan.days;
-          const discountedPerDay = plan.discounted / plan.days;
-          return <button key={plan.id} className={`purchase-sku-item${isSelected ? ' selected' : ''}${plan.popular ? ' popular' : ''}`} type="button" aria-pressed={isSelected} onClick={() => setSelectedPlanId(plan.id)}>
-            {plan.popular && <span className="purchase-sku-flag">🎉MAIS POPULAR</span>}
-            <span className="purchase-sku-circle" aria-hidden="true" />
-            <span className="purchase-sku-content">
-              <strong className="purchase-sku-name">{plan.name}</strong>
-              <span className="purchase-sku-price-group">{discount > 0 ? <><s>{formatBRL(plan.full)}</s><b>{formatBRL(plan.discounted)}</b></> : <b>{formatBRL(plan.full)}</b>}</span>
-            </span>
-            <span className="purchase-sku-perday"><b>{formatBRL(discount > 0 ? discountedPerDay : fullPerDay)}</b><small>por dia</small></span>
-          </button>;
-        })}
+      <div className="purchase-sku">
+        <div className="purchase-sku-list">
+          {purchasePlans.map((plan) => {
+            const isSelected = plan.id === selectedPlanId;
+            const fullPerDay = plan.full / plan.days;
+            const discountedPerDay = plan.discounted / plan.days;
+            return <button key={plan.id} className={`purchase-sku-item${isSelected ? ' selected' : ''}${plan.popular ? ' popular' : ''}`} type="button" aria-pressed={isSelected} onClick={() => setSelectedPlanId(plan.id)}>
+              {plan.popular && <span className="purchase-sku-flag">🎉MAIS POPULAR</span>}
+              <span className="purchase-sku-circle" aria-hidden="true" />
+              <span className="purchase-sku-content">
+                <strong className="purchase-sku-name">{plan.name}</strong>
+                <span className="purchase-sku-price-group">{discount > 0 ? <><s>{formatBRL(plan.full)}</s><b>{formatBRL(plan.discounted)}</b></> : <b>{formatBRL(plan.full)}</b>}</span>
+              </span>
+              <span className="purchase-sku-perday"><b>{formatBRL(discount > 0 ? discountedPerDay : fullPerDay)}</b><small>por dia</small></span>
+            </button>;
+          })}
+        </div>
+        <div className="purchase-guarantee"><img src={guaranteeBadgeImage} alt="" aria-hidden="true" /><span>Garantia de Devolução de 100% do Dinheiro</span></div>
+        <button className="purchase-main-cta" type="button" onClick={() => setCheckoutOpen(true)}><span>PEGAR MEU PLANO</span><i aria-hidden="true">→</i></button>
+        <p className="purchase-tip">Para evitar qualquer interrupção, você concorda que o plano selecionado será renovado automaticamente pelo preço cheio em períodos sucessivos e você será cobrado {formatBRL(49.99)} a cada 4 semanas. Cancele quando quiser.</p>
+        <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
       </div>
-      <div className="purchase-guarantee"><img src={guaranteeBadgeImage} alt="" aria-hidden="true" /><span>Garantia de Devolução de 100% do Dinheiro</span></div>
-      <button className="purchase-main-cta" type="button" onClick={() => setCheckoutOpen(true)}><span>PEGAR MEU PLANO</span><i aria-hidden="true">→</i></button>
-      <p className="purchase-tip">Para evitar qualquer interrupção, você concorda que o plano selecionado será renovado automaticamente pelo preço cheio em períodos sucessivos e você será cobrado {formatBRL(49.99)} a cada 4 semanas. Cancele quando quiser.</p>
-      <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
     </div>
   </>;
 
   return <section className="purchase-screen">
-    <div className="purchase-top-slot" ref={slotRef} style={{ minHeight: topHeight || undefined }}>
+    {revealed && <div className="purchase-top-slot" ref={slotRef} style={{ minHeight: topHeight || undefined }}>
       <div className={`purchase-top${stuck ? ' stuck' : ''}${stuck && hideTop ? ' hidden' : ''}`} ref={topRef}>
         <div className="purchase-marquee" aria-hidden="true"><div className="purchase-marquee-track">{Array.from({ length: 24 }, (_, index) => <span key={index}>⚡️Oferta Relâmpago</span>)}</div></div>
         <header className="purchase-header">
@@ -771,7 +853,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
           <button className="purchase-cta" type="button" onClick={() => setCheckoutOpen(true)}>PEGAR MEU PLANO</button>
         </header>
       </div>
-    </div>
+    </div>}
 
     <div className="purchase-compare">
       <div className="purchase-compare-card">
@@ -793,7 +875,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
       </div>
     </div>
 
-    {renderPlanBlock(plan1Ref)}
+    {renderPlanBlock(plan1Ref, offerRef)}
 
     <div className="purchase-stories" ref={storiesRef}>
       <h2>Nossos usuários alcançam seus objetivos</h2>
@@ -876,7 +958,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
 
     <p className="purchase-copyright">Copyright © 2026 Tai Chi Vital. Todos os direitos reservados.</p>
 
-    {spinOpen && <SpinWheelModal phase={spinPhase} rotation={rotation} onSpin={spin} onClose={applyDiscount} />}
+    {spinOpen && <SpinWheelModal phase={spinPhase} rotation={rotation} onSpin={spin} onClaim={applyDiscount} />}
     {checkoutOpen && <CheckoutModal plan={selectedPlan} discount={discount} onClose={() => setCheckoutOpen(false)} />}
   </section>;
 }
