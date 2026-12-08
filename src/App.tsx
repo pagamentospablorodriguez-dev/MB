@@ -95,7 +95,7 @@ const focusOptions = ['Perda de peso', 'Modelagem corporal', 'Queima de gordura'
 
 const sleepOptions: ImageOption[] = [
   { label: 'Ruim, não dormi bem', image: '' }, { label: 'Razoável, acordei algumas vezes', image: '' },
-  { label: 'Boa, mas poderia descansar mais', image: '' }, { label: 'Ótima, acordei bem descansado', image: '' },
+  { label: 'Bom, mas poderia descansar mais', image: '' }, { label: 'Ótimo, acordei bem descansado', image: '' },
 ];
 
 const diets: ImageOption[] = [
