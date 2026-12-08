@@ -360,7 +360,7 @@ function FocusScreen({ selected, onToggle, onContinue }: { selected: string[]; o
 
 function DietScreen({ onSelect }: { onSelect: (label: string) => void }) { return <section className="choice-screen diet-screen view-enter"><LanguagePill /><h1>Você segue alguma destas dietas?</h1><div className="choice-list">{diets.map((diet) => <button className="choice-card diet-card" key={diet.label} type="button" onClick={() => onSelect(diet.label)}><span className="choice-text"><strong>{diet.label}</strong><small>{diet.subtitle}</small></span><img src={diet.image} alt="" aria-hidden="true" /></button>)}</div></section>; }
 
-function UnitToggle({ first, second }: { first: string; second: string }) { return <div className="unit-toggle" aria-label={`Unidade em ${second}`}><span>{first}</span><strong>{second}</strong></div>; }
+function UnitToggle({ first, second }: { first: string; second: string }) { return <div className="unit-toggle" aria-label={`Unidade em ${second}`}><strong>{second}</strong></div>; }
 
 function MeasureInfoCard({ title, children, variant = 'info', image }: { title: string; children: ReactNode; variant?: 'info' | 'goal'; image?: string }) {
   return <div className={`measure-info-card ${variant}`} role="status"><span className="measure-info-icon">{image ? <img className="measure-info-image" src={image} alt="" /> : <CircleHelp size={17} strokeWidth={2.4} />}</span><div><strong>{title}</strong><p>{children}</p></div></div>;
@@ -372,7 +372,7 @@ function NumberInputScreen({ question, unit, unitToggle, value, onChange, min, m
   return <section className={`choice-screen measure-screen ${buttonAtBottom ? 'measure-bottom-button' : ''} ${className} view-enter`}><LanguagePill /><h1>{question}</h1>{unitToggle[0] && <UnitToggle first={unitToggle[0]} second={unitToggle[1]} />}<div className="measure-input-wrap"><input className="measure-input" type="number" inputMode="numeric" min={min} max={max} placeholder="0" value={value} onChange={(event) => onChange(event.target.value)} aria-label={question} /><span className="measure-unit">{unit}</span></div>{helper && <p className="measure-helper">{helper}</p>}{info}<ContinueButton onClick={onContinue} disabled={!isValid} /></section>;
 }
 
-function HeightScreen({ height, onChange, onContinue }: { height: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua altura?" unit="cm" unitToggle={['CM']} value={height} onChange={onChange} min={90} max={243} helper="Insira um valor de 90 cm a 243 cm" info={<MeasureInfoCard title="Calculando seu índice de massa corporal (IMC)">O IMC é uma ferramenta comum para avaliar o risco de diversos problemas de saúde.</MeasureInfoCard>} onContinue={onContinue} />; }
+function HeightScreen({ height, onChange, onContinue }: { height: string; onChange: (value: string) => void; onContinue: () => void }) { return <NumberInputScreen question="Qual é a sua altura?" unit="cm" unitToggle={['FT' ,'CM']} value={height} onChange={onChange} min={90} max={243} helper="Insira um valor de 90 cm a 243 cm" info={<MeasureInfoCard title="Calculando seu índice de massa corporal (IMC)">O IMC é uma ferramenta comum para avaliar o risco de diversos problemas de saúde.</MeasureInfoCard>} onContinue={onContinue} />; }
 function getBmiCategory(bmi: number): BmiCategory { if (bmi < 18.5) return 'underweight'; if (bmi < 25) return 'normal'; return 'overweight'; }
 
 function BmiCard({ bmi }: { bmi: number }) {
