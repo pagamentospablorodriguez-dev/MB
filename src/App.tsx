@@ -117,6 +117,10 @@ const wlcmImages: Record<Gender, string> = {
   female: 'https://dailyyogaappimage.dailyyoga.com/62/b6/62b6807db3d138e9e7e48341f79f9afe.webp',
 };
 
+const greatImages: Record<Gender, string> = {
+  male: 'https://video.musclemonster.fit/webfunnel/06/a5/06a5d71cd34ca2f16797ec829e80796b.webp',
+  female: 'https://video.musclemonster.fit/webfunnel/88/8d/888d4241638eed38fc39c8bbc46a0cf7.webp',
+};
 
 const chairImages: Record<Gender, string> = {
   male: 'https://video.musclemonster.fit/webfunnel/5b/81/5b81fc3e984c881eedda97c3452df3a7.webp',
@@ -323,7 +327,7 @@ function TriedScreen({ onSelect }: { onSelect: (answer: TriedAnswer) => void }) 
 
 function TriedProofScreen({ answer, gender, onContinue }: { answer: TriedAnswer; gender: Gender; onContinue: () => void }) {
   const hasTried = answer === 'yes';
-  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout tried-layout"><div className="feature-copy"><h1>{hasTried ? <>Ótimo! Você já viu<br />como o Tai Chi na<br />Cadeira é incrível!</> : <>Confie em mim!<br />Vale a pena tentar.</>}</h1><p>O Tai Chi na Cadeira ativa sua <strong>força sem esforço.</strong> Ele ajuda você a:</p><ul className="benefit-list"><li>Melhorar a mobilidade sem forçar as articulações.</li><li>Manter-se ativo com segurança.</li><li>Transformar qualquer espaço em seu estúdio.</li></ul></div><img className="feature-image" src={chairImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
+  return <section className="feature-screen view-enter"><LanguagePill /><div className="feature-layout tried-layout"><div className="feature-copy"><h1>{hasTried ? <>Ótimo! Você já viu<br />como o Tai Chi na<br />Cadeira é incrível!</> : <>Confie em mim!<br />Vale a pena tentar.</>}</h1><p>O Tai Chi na Cadeira ativa sua <strong>força sem esforço.</strong> Ele ajuda você a:</p><ul className="benefit-list"><li>Melhorar a mobilidade sem forçar as articulações.</li><li>Manter-se ativo com segurança.</li><li>Transformar qualquer espaço em seu estúdio.</li></ul></div><img className="feature-image" src={greatImages[gender]} alt="Pessoa praticando Tai Chi na cadeira" /></div><ContinueButton onClick={onContinue} /></section>;
 }
 
 function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: (label: string) => void }) { return <ChoiceListScreen title="Escolha o tipo de corpo que você deseja ter" options={gender === 'female' ? femaleBodyTypes : maleBodyTypes} onSelect={onSelect} className="body-type-list" />; }
