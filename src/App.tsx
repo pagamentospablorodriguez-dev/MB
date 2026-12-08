@@ -79,8 +79,9 @@ const zoneSpots: Record<Gender, Record<ZoneId, Spot[]>> = {
     armsShoulders: [{ top: 18, left: 3, width: 36, height: 24 }],
     chest: [{ top: 24, left: 38, width: 34, height: 10 }],
     abs: [{ top: 34, left: 38, width: 33, height: 11 }],
-    back: [{ top: 22, left: 47, width: 26, height: 24 }],
-    glutes: [{ top: 46, left: 34, width: 36, height: 11 }],
+    // costas e glúteos (mulher) deslocados ~30px para a esquerda (≈16% da largura da figura)
+    back: [{ top: 22, left: 31, width: 26, height: 24 }],
+    glutes: [{ top: 46, left: 18, width: 36, height: 11 }],
     legs: [
       { top: 52, left: 34, width: 50, height: 20 },
       { top: 72, left: 22, width: 44, height: 22 },
@@ -227,9 +228,10 @@ const currentBodyMale: ImageOption[] = [
   { label: 'Robusto', image: 'https://video.musclemonster.fit/webfunnel/6f/90/6f90f41989a4088278e83a842691c946.webp' },
   { label: 'Acima do peso', image: 'https://video.musclemonster.fit/webfunnel/29/fc/29fc0dc02290c2e65467b04f3b329cbd.webp' },
 ];
+// A última faixa (corpo mais gordo) mostra ">45%" no checkout, igual à versão original
 const fatByBody: Record<Gender, string[]> = {
-  male: ['8–14%', '15–20%', '21–27%', '28%+'],
-  female: ['14–20%', '21–27%', '28–33%', '34%+'],
+  male: ['8–14%', '15–20%', '21–27%', '>45%'],
+  female: ['14–20%', '21–27%', '28–33%', '>45%'],
 };
 const fatManImage = 'https://video.musclemonster.fit/webfunnel/f3/08/f308fc4d55dc5ce4cc708262cc0c0499.webp';
 const fatWomanImage = 'https://video.musclemonster.fit/webfunnel/c3/de/c3de2021432e021c91625f92fbf0c82d.webp';
@@ -263,7 +265,7 @@ const reviewSourceImage = 'https://dailyyogaappimage.dailyyoga.com/ec/ab/ecaba74
 const nowGoalImages: Record<Gender, { now: string; goal: string; fatGoal: string }> = {
   male: {
     now: 'https://video.musclemonster.fit/webfunnel/69/1a/691af99b8e5359c3894a70a8ff8cc028.webp',
-    goal: 'https://video.musclemonster.fit/webfunnel/dc/00/dc00d9a4e239f5e9bb89d91f36e1aff8.webp',
+    goal: 'https://video.musclemonster.fit/webfunnel/21/55/21550aee1712ef06231d3a1238b50e85.webp',
     fatGoal: '8–12%',
   },
   female: {
@@ -281,16 +283,13 @@ const appSliderImages = [
   'https://video.musclemonster.fit/webfunnel/21/b9/21b9186b9af5c61d0c211f857072cc49.png',
 ];
 
-// Todas as imagens do quiz passando na tela "Analisando seus dados"
+// Imagens da tela "Analisando seus dados": só fotos de exercício na cadeira / corpos / app (sem as imagens de ícone/emoji das opções)
 const allQuizImages = Array.from(new Set([
   ...analysisImages, ...Object.values(spImages), ...Object.values(wlcmImages), ...Object.values(greatImages),
   ...Object.values(chairImages), ...Object.values(targetImages), ...Object.values(aiImages), ...Object.values(sleepImages),
   goalNowImage, ...Object.values(summaryImages), ...Object.values(nowGoalImages).flatMap((item) => [item.now, item.goal]),
-  ...femaleGoals.map((o) => o.image), ...maleGoals.map((o) => o.image), ...lastShapeOptions.map((o) => o.image),
-  ...bendOptions.map((o) => o.image), ...diets.map((o) => o.image),
   ...currentBodyFemale.map((o) => o.image), ...currentBodyMale.map((o) => o.image),
   ...femaleBodyTypes.map((o) => o.image), ...maleBodyTypes.map((o) => o.image),
-  ...triedOptions.map((o) => o.image), ...occasionOptions.map((o) => o.image),
   fatWomanImage, ...appSliderImages,
 ].filter(Boolean)));
 const ANALYSIS_ROW_COUNT = 4;
@@ -348,11 +347,20 @@ const whatYouGetItems = [
   'Recursos gratuitos especiais criados para ajudar você a alcançar seus objetivos: comunidade fitness, dicas de saúde e dicas de receitas',
 ];
 
-type PurchasePlan = { id: string; name: string; full: number; discounted: number; days: number; popular?: boolean };
+// ===== LINKS DE CHECKOUT =====
+// Troque cada link abaixo pelo link de checkout real de cada plano.
+// Ao clicar em "PEGAR MEU PLANO", a pessoa é enviada para o link do plano que estiver selecionado.
+const CHECKOUT_LINKS = {
+  trial: 'https://SEU-CHECKOUT.com/teste-7-dias',
+  '4week': 'https://SEU-CHECKOUT.com/plano-4-semanas',
+  '3month': 'https://SEU-CHECKOUT.com/plano-3-meses',
+};
+
+type PurchasePlan = { id: string; name: string; full: number; discounted: number; days: number; checkoutUrl: string; popular?: boolean };
 const purchasePlans: PurchasePlan[] = [
-  { id: 'trial', name: 'TESTE DE 7 DIAS', full: 19.96, discounted: 4.99, days: 7 },
-  { id: '4week', name: 'PLANO DE 4 SEMANAS', full: 49.95, discounted: 9.99, days: 28, popular: true },
-  { id: '3month', name: 'PLANO DE 3 MESES', full: 79.13, discounted: 18.99, days: 90 },
+  { id: 'trial', name: 'TESTE DE 7 DIAS', full: 19.96, discounted: 4.99, days: 7, checkoutUrl: CHECKOUT_LINKS.trial },
+  { id: '4week', name: 'PLANO DE 4 SEMANAS', full: 49.95, discounted: 9.99, days: 28, checkoutUrl: CHECKOUT_LINKS['4week'], popular: true },
+  { id: '3month', name: 'PLANO DE 3 MESES', full: 79.13, discounted: 18.99, days: 90, checkoutUrl: CHECKOUT_LINKS['3month'] },
 ];
 
 const TIMER_START_MS = (9 * 60 + 33) * 1000 + 405;
@@ -527,10 +535,18 @@ function ProfileSummaryScreen({ gender, ageGroup, currentBody, activity, height,
 
 function OccasionScreen({ onSelect }: { onSelect: (label: string) => void }) { return <section className="occasion-screen choice-screen view-enter"><LanguagePill /><h1>Existe alguma ocasião especial se aproximando?</h1><p className="occasion-subtitle">Com motivação, seus objetivos ficarão mais fáceis de alcançar.</p><div className="occasion-list">{occasionOptions.map((option) => <button className="choice-card occasion-card" key={option.label} type="button" onClick={() => onSelect(option.label)}><span className="choice-text"><strong>{option.label}</strong></span><img src={option.image} alt="" aria-hidden="true" /></button>)}</div></section>; }
 
+const toISODate = (date: Date) => `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}`;
+
 // Data de hoje (fuso local) no formato AAAA-MM-DD
-const todayISO = () => {
+const todayISO = () => toISODate(new Date());
+
+// Data daqui a 3 meses (mesmo dia; se o mês de destino for mais curto, usa o último dia dele) no formato AAAA-MM-DD
+const threeMonthsISO = () => {
   const now = new Date();
-  return `${now.getFullYear()}-${padTwo(now.getMonth() + 1)}-${padTwo(now.getDate())}`;
+  const target = new Date(now.getFullYear(), now.getMonth() + 3, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(now.getDate(), lastDay));
+  return toISODate(target);
 };
 
 // Converte "2026-12-25" (valor interno do <input type="date">) em "25/12/2026" (formato Brasil)
@@ -653,37 +669,13 @@ function SpinWheelModal({ phase, rotation, onSpin, onClaim }: { phase: 'ready' |
       <h2>{won ? <>Você ganhou o <span>Maior Desconto Extra</span> 80%!</> : <>Gire e ganhe um <span>Desconto Extra</span> de até 80%</>}</h2>
       <div className="spin-wheel-wrap">
         <div className="spin-wheel" style={{ transform: `rotate(${rotation}deg)`, transition: phase === 'ready' ? 'none' : `transform ${WHEEL_SPIN_MS}ms cubic-bezier(.12,.62,.16,1)` }}><WheelFace /></div>
-        <span className="spin-gift" aria-hidden="true">🎁</span>
+        <span className="spin-hub" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 L21 13.5 H15 V21.5 H9 V13.5 H3 Z" fill="#ff6b35" /></svg></span>
         <img className="spin-pointer" src={wheelPointerImage} alt="" aria-hidden="true" />
       </div>
       {won && <p className="spin-note">O desconto será adicionado automaticamente ao primeiro período de cobrança</p>}
       {won
         ? <button className="spin-button" type="button" onClick={onClaim}>OBTER MEU DESCONTO</button>
         : <button className="spin-button" type="button" onClick={onSpin} disabled={phase === 'spinning'}>{phase === 'spinning' ? 'GIRANDO...' : 'GIRAR (2)'}</button>}
-    </div>
-  </div>;
-}
-
-function CheckoutModal({ plan, discount, onClose }: { plan: PurchasePlan; discount: number; onClose: () => void }) {
-  const price = discount > 0 ? plan.discounted : plan.full;
-  const saved = plan.full - price;
-  const period = plan.id === 'trial' ? 'por 7 dias' : plan.id === '4week' ? 'por 4 semanas' : 'por 3 meses';
-  return <div className="checkout-overlay" role="dialog" aria-modal="true" aria-label="Finalizar compra">
-    <div className="checkout-modal">
-      <button className="spin-close" type="button" aria-label="Fechar" onClick={onClose}><X size={20} strokeWidth={2.4} /></button>
-      <h2>Finalizar compra</h2>
-      <div className="checkout-rows">
-        <div className="checkout-row"><span>Plano regular {plan.name.toLowerCase()}</span><strong>{formatBRL(plan.full)}</strong></div>
-        {discount > 0 && <div className="checkout-row"><span>Desconto promocional de {discount}%</span><strong className="checkout-discount">-{formatBRL(saved)}</strong></div>}
-        <div className="checkout-row"><span>Guia de Alongamento Pós-Treino</span><strong className="checkout-free">GRÁTIS</strong></div>
-        <div className="checkout-divider" />
-        <div className="checkout-row checkout-total"><span>Total hoje:</span><strong>{formatBRL(price)} <small>{period}</small></strong></div>
-        {discount > 0 && <p className="checkout-saved">🔥 Você acabou de economizar {formatBRL(saved)} ({discount}% off)</p>}
-      </div>
-      <p className="checkout-security">✓ Todas as transações são seguras e criptografadas</p>
-      <div className="checkout-method checkout-method--active"><span className="checkout-method-dot" />Pagamento em um clique</div>
-      <div className="checkout-method"><span className="checkout-method-dot" />Cartão de crédito<span className="checkout-brands">VISA · MASTERCARD · AMEX</span></div>
-      <button className="checkout-button" type="button" onClick={onClose}>CONTINUAR</button>
     </div>
   </div>;
 }
@@ -695,7 +687,6 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   const [spinPhase, setSpinPhase] = useState<'ready' | 'spinning' | 'won'>('ready');
   const [rotation, setRotation] = useState(0);
   const [selectedPlanId, setSelectedPlanId] = useState('4week');
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [remaining, setRemaining] = useState(TIMER_START_MS);
   const [stuck, setStuck] = useState(false);
   const [hideTop, setHideTop] = useState(false);
@@ -711,6 +702,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   const storiesRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   const spinTimer = useRef<number | undefined>(undefined);
+  const hiddenRef = useRef(false);
 
   // Nos primeiros 6 segundos não existe oferta relâmpago, header do timer nem banner de 80%.
   // Passou 6s: aparece a roleta (fundo desfocado) e, junto, tudo isso aparece por trás.
@@ -744,9 +736,12 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
     return () => window.clearInterval(interval);
   }, [revealed]);
 
-  // Header fixo no topo; some em "Seu Plano Personalizado está Pronto!" e volta em "Nossos usuários alcançam seus objetivos"; some de novo no segundo bloco
+  // Header fixo no topo; some em "Seu Plano Personalizado está Pronto!" e volta em "Nossos usuários alcançam seus objetivos"; some de novo no segundo bloco.
+  // Usa uma pequena "histerese" (margem) + requestAnimationFrame para o header não ficar piscando perto do ponto de troca.
   useEffect(() => {
-    const update = () => {
+    let frame = 0;
+    const compute = () => {
+      frame = 0;
       const slot = slotRef.current;
       const bar = topRef.current;
       if (!slot || !bar) return;
@@ -754,15 +749,19 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
       if (!isStuck) { const barHeight = bar.offsetHeight; setTopHeight((previous) => (previous === barHeight ? previous : barHeight)); }
       setStuck(isStuck);
       const h = bar.offsetHeight;
+      const margin = hiddenRef.current ? 40 : 0;
       const top1 = plan1Ref.current ? plan1Ref.current.getBoundingClientRect().top : Infinity;
       const topStories = storiesRef.current ? storiesRef.current.getBoundingClientRect().top : Infinity;
       const top2 = plan2Ref.current ? plan2Ref.current.getBoundingClientRect().top : Infinity;
-      setHideTop((top1 <= h && topStories > h) || top2 <= h);
+      const shouldHide = (top1 <= h + margin && topStories > h - margin) || top2 <= h + margin;
+      hiddenRef.current = shouldHide;
+      setHideTop((previous) => (previous === shouldHide ? previous : shouldHide));
     };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(compute); };
+    compute();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => { if (frame) window.cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
   }, [revealed]);
 
   // Slide automático dos depoimentos (celular), a cada 4 segundos
@@ -799,11 +798,15 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   };
 
   const selectedPlan = purchasePlans.find((plan) => plan.id === selectedPlanId) ?? purchasePlans[1];
+  // "PEGAR MEU PLANO": envia direto para o checkout do plano que estiver selecionado
+  const goToCheckout = () => { window.location.href = selectedPlan.checkoutUrl; };
   const images = nowGoalImages[gender];
   const bodyOptions = gender === 'female' ? currentBodyFemale : currentBodyMale;
   const bodyIdx = bodyOptions.findIndex((option) => option.label === currentBody);
   const fatNow = bodyIdx >= 0 ? fatByBody[gender][bodyIdx] : gender === 'male' ? '21–27%' : '28–33%';
   const levelNow = bodyIdx >= 0 ? 4 - bodyIdx : 3;
+  // Homem "Acima do peso" usa a imagem de homem mais gordo no "Agora"
+  const nowImage = gender === 'male' && bodyIdx === 3 ? fatManImage : images.now;
   const timerMinutes = Math.floor(remaining / 60000);
   const timerSeconds = Math.floor((remaining % 60000) / 1000);
   const timerMilliseconds = Math.floor(remaining % 1000);
@@ -823,9 +826,13 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
 
     <div className="purchase-offer" ref={offer}>
       {revealed && <div className="purchase-coupon-banner">
-        <div className="purchase-coupon-off"><strong>80%<small>off</small></strong><span>esperando por você!</span></div>
-        <span className="purchase-coupon-separator" aria-hidden="true" />
-        <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span className="purchase-timer-box">{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}<i>:</i>{padThree(timerMilliseconds)}</span></div>
+        <div className="purchase-coupon-off"><strong>80%<small>off</small></strong><span>oferta esperando por você!</span></div>
+        <div className="purchase-coupon-timer">
+          <small>Esta oferta termina em</small>
+          <div className="purchase-timer-group">
+            <span className="purchase-timer-box">{padTwo(timerMinutes)}</span><i>:</i><span className="purchase-timer-box">{padTwo(timerSeconds)}</span><i>:</i><span className="purchase-timer-box">{padThree(timerMilliseconds)}</span>
+          </div>
+        </div>
       </div>}
 
       <div className="purchase-sku">
@@ -846,7 +853,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
           })}
         </div>
         <div className="purchase-guarantee"><img src={guaranteeBadgeImage} alt="" aria-hidden="true" /><span>Garantia de Devolução de 100% do Dinheiro</span></div>
-        <button className="purchase-main-cta" type="button" onClick={() => setCheckoutOpen(true)}><span>PEGAR MEU PLANO</span><i aria-hidden="true">→</i></button>
+        <button className="purchase-main-cta" type="button" onClick={goToCheckout}><span>PEGAR MEU PLANO</span><i aria-hidden="true">→</i></button>
         <p className="purchase-tip">Para evitar qualquer interrupção, você concorda que o plano selecionado será renovado automaticamente pelo preço cheio em períodos sucessivos e você será cobrado {formatBRL(49.99)} a cada 4 semanas. Cancele quando quiser.</p>
         <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
       </div>
@@ -859,7 +866,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
         <div className="purchase-marquee" aria-hidden="true"><div className="purchase-marquee-track">{Array.from({ length: 24 }, (_, index) => <span key={index}>⚡️Oferta Relâmpago</span>)}</div></div>
         <header className="purchase-header">
           <div className="purchase-countdown"><span>{discount > 0 ? '80% de desconto reservado para:' : 'Oferta reservada para:'}</span><strong>{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}</strong></div>
-          <button className="purchase-cta" type="button" onClick={() => setCheckoutOpen(true)}>PEGAR MEU PLANO</button>
+          <button className="purchase-cta" type="button" onClick={goToCheckout}>PEGAR MEU PLANO</button>
         </header>
       </div>
     </div>}
@@ -869,7 +876,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
         <div className="purchase-compare-labels"><span>Agora</span><span>Seu Objetivo</span></div>
         <div className="purchase-compare-people">
           <span className="purchase-compare-arrow" style={{ backgroundImage: `url(${compareArrowImage})` }} aria-hidden="true" />
-          <div><img className="slide-in-left" src={images.now} alt="Você agora" /></div>
+          <div><img className="slide-in-left" src={nowImage} alt="Você agora" /></div>
           <div><img className="slide-in-right" src={images.goal} alt="Seu objetivo" /></div>
         </div>
       </div>
@@ -968,7 +975,6 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
     <p className="purchase-copyright">Copyright © 2026 Tai Chi Vital. Todos os direitos reservados.</p>
 
     {spinOpen && <SpinWheelModal phase={spinPhase} rotation={rotation} onSpin={spin} onClaim={applyDiscount} />}
-    {checkoutOpen && <CheckoutModal plan={selectedPlan} discount={discount} onClose={() => setCheckoutOpen(false)} />}
   </section>;
 }
 
@@ -985,8 +991,11 @@ export default function App() {
   const [ageGroup, setAgeGroup] = useState('');
   const [currentBody, setCurrentBody] = useState('');
   const [activity, setActivity] = useState('');
-  const [eventDate, setEventDate] = useState(todayISO);
+  const [eventDate, setEventDate] = useState(threeMonthsISO);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Sempre que troca de tela, volta para o topo da página (importante no celular)
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); }, [screen]);
 
   const progressByScreen: Partial<Record<Screen, number>> = { gender: 1, goal: 2, tried: 4, 'current-body': 6, 'body-type': 7, 'target-zones': 10, 'best-shape': 11, bends: 12, activity: 13, focus: 15, sleep: 16, diets: 17, height: 18, weight: 19, 'dream-weight': 20, 'age-input': 21, 'goal-now': 22 };
   const goBack = () => {
