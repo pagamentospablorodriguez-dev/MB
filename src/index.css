@@ -568,3 +568,59 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .spin-wheel-wrap { width: 232px; height: 232px; }
   .checkout-modal { width: 100%; }
 }
+
+/* ===== Ajustes solicitados ===== */
+.orange-emphasis { color: #ff6035; font-weight: 800; }
+.current-body-type-list .choice-card { min-height: 88px; }
+.mandar-screen { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; }
+.mandar-screen > img { display: block; width: min(720px, 100%); max-height: calc(100vh - 150px); object-fit: contain; border-radius: 16px; }
+.mandar-screen .continue-button { margin-bottom: 0; }
+.profile-bmi-value.underweight { background: #1680d1; }
+.profile-bmi-value.normal { background: #27ad55; }
+.profile-bmi-value.overweight { background: #e53935; }
+.profile-bmi-marker.underweight::after { border-bottom-color: #1680d1; }
+.profile-bmi-marker.normal::after { border-bottom-color: #27ad55; }
+.profile-bmi-marker.overweight::after { border-bottom-color: #e53935; }
+.profile-risk-card { display: grid; grid-template-columns: 1fr; }
+.profile-risk-card p { display: flex; align-items: flex-start; gap: 7px; }
+.profile-risk-card p img { width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; }
+.bmi-marker.underweight { background: #1680d1 !important; }
+.bmi-marker.underweight::after { border-top-color: #1680d1; }
+.bmi-marker.normal { background: #27ad55 !important; }
+.bmi-marker.normal::after { border-top-color: #27ad55; }
+.bmi-marker.overweight { background: #e53935 !important; }
+.bmi-marker.overweight::after { border-top-color: #e53935; }
+.zone-armsShoulders { top: 16%; left: 8%; width: 84%; height: 19%; }
+.zone-chest { top: 27%; left: 27%; width: 46%; height: 14%; }
+.zone-abs { top: 39%; left: 30%; width: 40%; height: 14%; }
+.zone-back { top: 25%; left: 19%; width: 62%; height: 29%; }
+.zone-glutes { top: 51%; left: 27%; width: 46%; height: 13%; }
+.zone-legs { top: 62%; left: 22%; width: 56%; height: 33%; }
+.chart-line { stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw-plan-chart 1600ms cubic-bezier(.22,1,.36,1) 180ms forwards; }
+.chart-area { transform-origin: center; animation: fade-plan-area 900ms ease 650ms both; }
+@keyframes draw-plan-chart { to { stroke-dashoffset: 0; } }
+@keyframes fade-plan-area { from { opacity: 0; } to { opacity: 1; } }
+.purchase-header { transition: transform 260ms ease, opacity 260ms ease; }
+.purchase-header--hidden { pointer-events: none; opacity: 0; transform: translateY(-110%); }
+.purchase-reserved { min-width: 148px; color: #17223e; font-size: 12px; font-weight: 800; line-height: 1.15; }
+.purchase-countdown strong { padding: 4px 8px; border-radius: 7px; color: #fff; background: #050505; font-variant-numeric: tabular-nums; }
+.purchase-coupon-banner { background: rgb(255 217 184 / 1); }
+.purchase-coupon-timer span { color: #fff; }
+.purchase-coupon-timer span span, .purchase-coupon-timer em { background: #050505; color: #fff; font-variant-numeric: tabular-nums; }
+.purchase-sku-name { display: grid; gap: 5px; }
+.purchase-sku-name .purchase-sku-price-group { justify-content: flex-start; }
+.purchase-sku-top > .purchase-sku-perday-price { margin-left: auto; white-space: nowrap; }
+.purchase-sku-perday { display: none; }
+.purchase-plan-ready--secondary { margin-top: 20px; }
+.purchase-money-back { text-align: center; }
+.purchase-money-back > img { display: block; margin: 0 auto; }
+@media (max-width: 560px) {
+  .mandar-screen { padding: 12px 16px 20px; }
+  .mandar-screen > img { max-height: calc(100vh - 130px); }
+  .purchase-reserved { min-width: 92px; font-size: 9px; }
+  .purchase-sku-top { align-items: flex-start; }
+  .purchase-sku-top > .purchase-sku-perday-price { font-size: 12px; }
+  .purchase-stories-grid { display: block; }
+  .purchase-story { animation: story-slide-in 520ms cubic-bezier(.22,1,.36,1) both; }
+  @keyframes story-slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+}
