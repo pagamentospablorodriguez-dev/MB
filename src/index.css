@@ -122,7 +122,8 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
 .target-screen { padding: 24px 24px 18px; text-align: center; }
 .target-screen > h1 { font-size: clamp(25px,3vw,31px); }
 .target-layout { display: flex; width: min(900px,calc(100vw - 48px)); height: calc(100vh - 190px); min-height: 480px; align-items: center; justify-content: center; gap: 70px; margin: 10px auto 0; }
-.body-figure { position: relative; display: flex; width: 300px; height: 485px; align-items: center; justify-content: center; flex: 0 0 300px; }
+/* O contêiner tem exatamente a proporção da imagem do corpo, então os brilhos (em %) caem nos lugares certos */
+.body-figure { position: relative; display: block; height: 485px; aspect-ratio: 660 / 1710; flex: 0 0 auto; }
 .body-figure img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
 .zone-overlay { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .zone-glow { position: absolute; display: block; opacity: 0; border-radius: 50%; background: radial-gradient(circle,rgba(255,89,27,.9) 0%,rgba(255,164,25,.62) 42%,rgba(255,183,36,0) 72%); filter: blur(4px); transition: opacity 220ms ease,transform 220ms ease; }
@@ -180,8 +181,12 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
 .event-date-screen { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; padding: 38px 24px 12px; text-align: center; }
 .event-date-screen > h1 { font-size: clamp(26px,3vw,30px); }
 .event-date-screen > p { max-width: 390px; margin: 20px 0 62px; color: #596275; font-size: 18px; line-height: 1.25; }
-.date-input { width: min(368px,calc(100vw - 48px)); height: 48px; padding: 0 14px; border: 1px solid #bec4ce; border-radius: 10px; color: #17223e; background: #fff; font-size: 16px; text-align: left; cursor: pointer; outline: none; }
-.date-input:focus { border-color: #ff6035; }
+/* Campo de data no formato Brasil (dd/mm/aaaa): o texto mostrado é formatado, e o <input type="date"> real fica por cima, invisível, abrindo o calendário normalmente */
+.date-field { position: relative; width: min(368px,calc(100vw - 48px)); height: 48px; }
+.date-display { display: flex; align-items: center; width: 100%; height: 100%; padding: 0 14px; border: 1px solid #bec4ce; border-radius: 10px; color: #9aa0ab; background: #fff; font-size: 16px; text-align: left; transition: border-color 160ms ease; }
+.date-display.filled { color: #17223e; }
+.date-field:focus-within .date-display { border-color: #ff6035; }
+.date-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; outline: none; }
 .event-date-screen > .continue-button { margin-top: auto; }
 .skip-button { margin-top: 5px; border: 0; color: #687184; background: transparent; cursor: pointer; font-size: 10px; font-weight: 800; text-transform: uppercase; }
 .plan-screen { display: flex; flex-direction: column; align-items: center; padding: 30px 24px 12px; text-align: center; }
@@ -299,7 +304,9 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
 .purchase-plan-target span { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: #17223e; font-size: 16px; font-weight: 800; }
 .purchase-plan-target img { width: 20px; height: 20px; object-fit: contain; }
 .purchase-plan-target-divider { width: 1px; background: #e7e9ee; }
-.purchase-coupon-banner { display: flex; width: min(565px,calc(100vw - 32px)); align-items: center; gap: 12px; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: rgb(255 217 184 / 1); }
+/* Banner de 80% + planos: agrupados para o "OBTER MEU DESCONTO" poder centralizar tudo na tela */
+.purchase-offer { display: flex; width: 100%; flex-direction: column; align-items: center; }
+.purchase-coupon-banner { display: flex; width: min(565px,calc(100vw - 32px)); align-items: center; gap: 12px; margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: rgb(255 217 184 / 1); animation: fade-in 420ms ease both; }
 .purchase-coupon-off { display: flex; align-items: baseline; gap: 7px; }
 .purchase-coupon-off strong { color: #ff6b35; font-size: 30px; line-height: 1; }
 .purchase-coupon-off small { color: #ff6b35; font-size: 14px; font-weight: 800; text-transform: uppercase; }
@@ -397,22 +404,27 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
 .purchase-money-links a { color: #3774a4; font-size: 12px; text-decoration: underline; }
 .purchase-copyright { width: min(760px,calc(100vw - 32px)); margin: 26px 0 0; color: #9299a4; font-size: 11px; text-align: center; }
 
-/* Spin wheel modal */
-.spin-overlay { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(23,24,38,.62); }
+/* Spin wheel modal (fundo desfocado + box branca) */
+.spin-overlay { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(23,24,38,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fade-in 300ms ease both; }
 .spin-modal { position: relative; display: grid; justify-items: center; width: min(430px,100%); padding: 30px 22px 24px; border-radius: 20px; background: #fff; box-shadow: 0 18px 46px rgba(0,0,0,.28); text-align: center; animation: rise-in 420ms cubic-bezier(.22,1,.36,1) both; }
-.spin-modal h2 { margin: 0 0 16px; color: #17223e; font-size: 23px; line-height: 1.25; }
+.spin-modal h2 { margin: 0 0 22px; color: #17223e; font-size: 23px; line-height: 1.25; }
 .spin-modal h2 span { color: #ff6b35; }
+.spin-congrats { margin: 0 0 8px; color: #ff6b35; font-size: 24px; font-weight: 800; }
 .spin-won-title { color: #ff6b35 !important; font-size: 27px !important; }
 .spin-won-text { margin: 0 0 16px; color: #596275; font-size: 15px; }
 .spin-won-text span { color: #ff6b35; font-weight: 800; }
+.spin-note { margin: 18px 0 0; color: #596275; font-size: 13px; line-height: 1.35; }
 .spin-close { position: absolute; top: 12px; right: 12px; display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; color: #596275; background: #f1f2f6; cursor: pointer; }
 .spin-close:hover { color: #17223e; }
 .spin-wheel-wrap { position: relative; display: grid; place-items: center; width: 262px; height: 262px; }
 .spin-glow { position: absolute; inset: -26px; width: calc(100% + 52px); object-fit: contain; }
-.spin-wheel { position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 10px 26px rgba(70,51,29,.28); transition: transform 4.2s cubic-bezier(.16,.86,.24,1); }
-.spin-pointer { position: absolute; z-index: 2; top: -18px; width: 58px; object-fit: contain; }
-.spin-button { min-width: 210px; min-height: 48px; margin-top: 18px; border: 0; border-radius: 999px; color: #fff; background: #ff6b35; cursor: pointer; font-size: 15px; font-weight: 800; letter-spacing: .4px; box-shadow: 0 8px 18px rgba(255,107,53,.35); }
-.spin-button:disabled { cursor: wait; opacity: .85; }
+.spin-wheel { position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 10px 26px rgba(70,51,29,.28); will-change: transform; }
+.spin-wheel-svg { display: block; width: 100%; height: 100%; }
+.spin-gift { position: absolute; z-index: 2; top: 50%; left: 50%; display: grid; width: 58px; height: 58px; place-items: center; border: 3px solid #ff6b35; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgba(70,51,29,.28); font-size: 28px; line-height: 1; transform: translate(-50%,-50%); }
+.spin-pointer { position: absolute; z-index: 3; top: -18px; width: 58px; object-fit: contain; }
+.spin-button { min-width: 210px; min-height: 48px; margin-top: 18px; border: 0; border-radius: 999px; color: #fff; background: #ff6b35; cursor: pointer; font-size: 15px; font-weight: 800; letter-spacing: .4px; box-shadow: 0 8px 18px rgba(255,107,53,.35); transition: background 200ms ease, box-shadow 200ms ease; }
+.spin-note + .spin-button { margin-top: 14px; }
+.spin-button:disabled { cursor: wait; opacity: 1; color: #fff; background: #b4b8c2; box-shadow: none; }
 
 /* Checkout modal */
 .checkout-overlay { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(23,24,38,.62); }
@@ -445,7 +457,7 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .feature-copy { flex-basis: 330px; }
   .feature-image { width: 280px; height: 340px; }
   .target-layout { gap: 28px; }
-  .body-figure { width: 260px; height: 420px; flex-basis: 260px; }
+  .body-figure { height: 420px; }
   .target-options { width: min(430px,54vw); }
   .split-question-layout { gap: 25px; }
   .split-question-layout > img { width: 270px; }
@@ -522,7 +534,7 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .target-screen { padding: 24px 12px 14px; }
   .target-screen > h1 { font-size: 24px; }
   .target-layout { display: flex; height: auto; min-height: 0; flex-direction: column; gap: 4px; width: 100%; margin-top: 7px; }
-  .body-figure { width: min(215px,55vw); height: 280px; flex-basis: 280px; }
+  .body-figure { height: 280px; }
   .target-options { width: min(430px,calc(100vw - 32px)); gap: 8px; }
   .target-option { min-height: 57px; padding: 10px 12px; font-size: 15px; }
   .split-question { padding: 24px 16px 25px; }
@@ -597,5 +609,6 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .purchase-coupon-banner { flex-wrap: wrap; justify-content: center; }
   .purchase-coupon-separator { display: none; }
   .spin-wheel-wrap { width: 232px; height: 232px; }
+  .spin-modal h2 { font-size: 21px; }
   .checkout-modal { width: 100%; }
 }
