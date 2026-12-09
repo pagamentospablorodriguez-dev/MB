@@ -386,12 +386,39 @@ const padThree = (value: number) => String(value).padStart(3, '0');
 
 function Header({ menuOpen, onMenuToggle, showBack, onBack, progress }: { menuOpen: boolean; onMenuToggle: () => void; showBack: boolean; onBack: () => void; progress?: number }) {
   return <>
-    <header className="quiz-header">
-      {showBack && <button className="back-button" type="button" aria-label="Voltar" onClick={onBack}><ArrowLeft size={31} strokeWidth={1.8} /></button>}
-      <div className="brand" aria-label="Muscle Monster"><span className="brand-mark"><Armchair size={28} strokeWidth={2.7} /></span><i><span className="brand-name">Tai Chi Vital</span></i></div>
-      {progress !== undefined && <div className="progress-count" aria-label={`Pergunta ${progress} de 22`}><strong>{progress}</strong><span>/</span>22</div>}
-      <button className="menu-button" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} onClick={onMenuToggle}>{menuOpen ? <X size={31} strokeWidth={2.3} /> : <Menu size={31} strokeWidth={2.3} />}</button>
-    </header>
+  <header className="quiz-header">
+  {showBack && (
+    <button
+      className="back-button"
+      type="button"
+      aria-label="Voltar"
+      onClick={onBack}
+    >
+      <ArrowLeft size={31} strokeWidth={1.8} />
+    </button>
+  )}
+  <div className="brand" aria-label="TaiChiVital">
+    <img
+      src="/taichivital-logo.png"
+      alt="TaiChiVital"
+      className="brand-logo"
+    />
+  </div>
+  {progress !== undefined && (
+    <div className="progress-count" aria-label={`Pergunta ${progress} de 22`}>
+      <strong>{progress}</strong>
+      <span>/</span>22
+    </div>
+  )}
+  <button
+    className="menu-button"
+    type="button"
+    aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+    onClick={onMenuToggle}
+  >
+    {menuOpen ? <X size={31} strokeWidth={2.3} /> : <Menu size={31} strokeWidth={2.3} />}
+  </button>
+</header>
     {progress !== undefined && <div className="progress-line"><span style={{ width: `${(progress / 22) * 100}%` }} /></div>}
   </>;
 }
