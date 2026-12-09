@@ -468,7 +468,7 @@ function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: (label
 
 function BodyFigure({ gender, selectedZones }: { gender: Gender; selectedZones: ZoneId[] }) {
   const active = new Set(selectedZones);
-  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[gender][zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}${gender === 'female' && zone === 'back' ? ' female-left-shift' : ''}${gender === 'female' && zone === 'glutes' ? ' female-glutes-shift' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
+  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[gender][zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}${gender === 'female' && zone === 'back' ? ' female-left-shift' : ''}${gender === 'female' && zone === 'glutes' ? ' female-glutes-shift' : ''}${zone === 'armsShoulders' ? ' arms-shoulders-shift' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
 }
 
 function TargetZonesScreen({ gender, selectedZones, onToggle, onContinue }: { gender: Gender; selectedZones: ZoneId[]; onToggle: (id: ZoneOption['id']) => void; onContinue: () => void }) {
