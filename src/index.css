@@ -619,7 +619,7 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
 }
 
 .quiz-header .brand-logo {
-  height: 50px;
+  height: 30px;
   width: auto;
   object-fit: contain;
   display: block;
