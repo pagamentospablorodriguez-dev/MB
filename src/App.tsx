@@ -276,7 +276,7 @@ const nowGoalImages: Record<Gender, { now: string; goal: string; fatGoal: string
 };
 
 const appSliderImages = [
-  'https://video.musclemonster.fit/webfunnel/7f/b9/7fb9a57bd1545896e24e0161841fcc0c.webp',
+  '/1app.png',
   'https://video.musclemonster.fit/webfunnel/d9/63/d963927efe4aee57bb15018aefbf1689.webp',
   'https://video.musclemonster.fit/webfunnel/a4/45/a445eb82be14711611c499ecd274ca3e.webp',
   'https://video.musclemonster.fit/webfunnel/00/8f/008f182c7b9d27e7a0ebcb710a2cc038.webp',
