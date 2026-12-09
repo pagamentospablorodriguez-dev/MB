@@ -876,7 +876,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
         </div>
         <div className="purchase-guarantee"><img src={guaranteeBadgeImage} alt="" aria-hidden="true" /><span>Garantia de Devolução de 100% do Dinheiro</span></div>
         <button className="purchase-main-cta" type="button" onClick={goToCheckout}><span>PEGAR MEU PLANO</span><i aria-hidden="true">→</i></button>
-        <p className="purchase-tip">Para evitar qualquer interrupção, você concorda que o plano selecionado será renovado automaticamente pelo preço cheio em períodos sucessivos e você será cobrado {formatBRL(49.99)} a cada 4 semanas. Cancele quando quiser.</p>
+        
         <div className="purchase-safe-payment"><img src={safePaymentImage} alt="Formas de pagamento seguras" /></div>
       </div>
     </div>
