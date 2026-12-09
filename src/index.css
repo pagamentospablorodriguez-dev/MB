@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -696,4 +695,46 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .tried-layout { grid-template-areas: 'title' 'image' 'desc' 'list'; }
   .tried-layout .feature-copy p { grid-area: desc; }
   .tried-layout .benefit-list { grid-area: list; }
+}
+
+
+/* Últimos ajustes mobile solicitados — somente nas telas específicas */
+@media (max-width: 560px) {
+  .goal-now-screen .feature-copy h1 { margin-top: 10px; }
+
+  .proof-screen .proof-layout {
+    grid-template-areas: 'title' 'text' 'image';
+  }
+  .proof-screen .feature-copy p { grid-area: text; margin-top: 3px; }
+  .proof-screen .feature-image { grid-area: image; }
+
+  .target-zones-screen .target-layout {
+    display: grid;
+    grid-template-columns: minmax(118px, 42%) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .target-zones-screen .body-figure {
+    width: 100%;
+    height: 300px;
+    max-width: 100%;
+  }
+  .target-zones-screen .target-options {
+    width: 100%;
+    gap: 6px;
+  }
+  .target-zones-screen .target-option {
+    min-height: 45px;
+    padding: 7px 8px;
+    border-radius: 9px;
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .target-zones-screen > .continue-button {
+    display: block;
+    width: min(405px, calc(100vw - 32px));
+    margin: 8px auto 5px;
+  }
 }
