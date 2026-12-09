@@ -350,7 +350,7 @@ const whatYouGetItems = [
 
 type PurchasePlan = { id: string; name: string; full: number; discounted: number; days: number; popular?: boolean };
 const purchasePlans: PurchasePlan[] = [
-  { id: 'trial', name: 'TESTE DE 7 DIAS', full: 19.96, discounted: 4.99, days: 7 },
+  { id: 'trial', name: 'TESTE DE 7 DIAS', full: 19.96, discounted: 5.99, days: 7 },
   { id: '4week', name: 'PLANO DE 4 SEMANAS', full: 49.95, discounted: 9.99, days: 28, popular: true },
   { id: '3month', name: 'PLANO DE 3 MESES', full: 79.13, discounted: 18.99, days: 90 },
 ];
