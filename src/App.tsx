@@ -1,3 +1,5 @@
+src/App.tsx:
+
 
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -183,6 +185,12 @@ const thumbsUpImage = 'https://dailyyogaappimage.dailyyoga.com/25/95/259574cf942
 const analysisFeaturedImage = 'https://video.musclemonster.fit/webfunnel/41/f3/41f3376aa522ea0bf768666a16a0be6d.webp';
 const promoImage = 'https://video.musclemonster.fit/webfunnel/f3/36/f33696599f0c1478b8efea33bc24df18.webp';
 const numberOneImage = 'https://dailyyogaappimage.dailyyoga.com/f4/19/f419ac69a96fe3a554b3360805821dff.png?w=246&h=141';
+const analysisCollageImages = [
+  'https://video.musclemonster.fit/webfunnel/d7/b4/d7b430d9fec6306e32765a53c0bdade7.webp',
+  'https://video.musclemonster.fit/webfunnel/aa/de/aade4fdc53068f6ff70609b07b7c1211.webp',
+  'https://video.musclemonster.fit/webfunnel/c6/aa/c6aa80de5d8781f82b9c92cf58abfaf9.webp',
+];
+
 const analysisImages = [
   'https://video.musclemonster.fit/webfunnel/51/6d/516d00ed764a9be27c94bf3125efa5a0.webp',
   'https://video.musclemonster.fit/webfunnel/5b/81/5b81fc3e984c881eedda97c3452df3a7.webp',
@@ -293,9 +301,9 @@ const allQuizImages = Array.from(new Set([
   goalNowImage,
   analysisFeaturedImage,
 ].filter(Boolean)));
-const ANALYSIS_ROW_COUNT = 4;
+const ANALYSIS_ROW_COUNT = 3;
 const ANALYSIS_TOTAL_MS = 15000;
-const analysisRows = Array.from({ length: ANALYSIS_ROW_COUNT }, (_, row) => allQuizImages.filter((_, index) => index % ANALYSIS_ROW_COUNT === row));
+const analysisRows = Array.from({ length: ANALYSIS_ROW_COUNT }, (_, row) => analysisCollageImages.filter((_, index) => index % ANALYSIS_ROW_COUNT === row));
 
 type Story = { before: string; after: string; short: string; date: string; user: string; long: string };
 const successStories: Story[] = [
@@ -464,7 +472,7 @@ function BodyTypeScreen({ gender, onSelect }: { gender: Gender; onSelect: (label
 
 function BodyFigure({ gender, selectedZones }: { gender: Gender; selectedZones: ZoneId[] }) {
   const active = new Set(selectedZones);
-  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[gender][zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}${gender === 'female' && (zone === 'back' || zone === 'glutes') ? ' female-left-shift' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
+  return <div className={`body-figure ${gender}`}><img src={targetImages[gender]} alt="Figura mostrando as áreas do corpo selecionadas" /><div className="zone-overlay" aria-hidden="true">{allZones[gender].flatMap((zone) => zoneSpots[gender][zone].map((spot, index) => <span key={`${zone}-${index}`} className={`zone-glow${active.has(zone) ? ' active' : ''}${gender === 'female' && zone === 'back' ? ' female-left-shift' : ''}${gender === 'female' && zone === 'glutes' ? ' female-glutes-shift' : ''}`} style={{ top: `${spot.top}%`, left: `${spot.left}%`, width: `${spot.width}%`, height: `${spot.height}%` }} />))}</div></div>;
 }
 
 function TargetZonesScreen({ gender, selectedZones, onToggle, onContinue }: { gender: Gender; selectedZones: ZoneId[]; onToggle: (id: ZoneOption['id']) => void; onContinue: () => void }) {
@@ -568,8 +576,7 @@ const formatDateBR = (iso: string) => {
 };
 
 function EventDateScreen({ value, onChange, onContinue, onSkip }: { value: string; onChange: (value: string) => void; onContinue: () => void; onSkip: () => void }) {
-  const today = threeMonthsFromTodayISO();
-  return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><div className="date-field"><span className={`date-display${value ? ' filled' : ''}`}>{value ? formatDateBR(value) : 'dd/mm/aaaa'}</span><input className="date-input" type="date" lang="pt-BR" min={today} value={value} onChange={(event) => onChange(event.target.value)} onClick={(event) => { try { (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* alguns navegadores não permitem */ } }} aria-label="Data do evento (dd/mm/aaaa)" /></div><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
+  return <section className="event-date-screen view-enter"><LanguagePill /><h1>Quando será o seu evento?</h1><p>Quando soubermos disso, poderemos montar um plano para ajudar você a entrar em forma.<br />Seus dados não serão compartilhados com terceiros.</p><div className="date-field"><span className={`date-display${value ? ' filled' : ''}`}>{value ? formatDateBR(value) : 'dd/mm/aaaa'}</span><input className="date-input" type="date" lang="pt-BR" value={value} onChange={(event) => onChange(event.target.value)} onClick={(event) => { try { (event.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.(); } catch { /* alguns navegadores não permitem */ } }} aria-label="Data do evento (dd/mm/aaaa)" /></div><ContinueButton onClick={onContinue} disabled={!value} /><button className="skip-button" type="button" onClick={onSkip}>Pular esta pergunta</button></section>;
 }
 
 function PlanChart({ current, target }: { current: number; target: number }) {
@@ -609,7 +616,7 @@ function AnalyzingScreen({ onFinish }: { onFinish: () => void }) {
     const timeout = window.setTimeout(onFinish, ANALYSIS_TOTAL_MS + 600);
     return () => { window.clearInterval(interval); window.clearTimeout(timeout); };
   }, [onFinish]);
-  const showFeatured = progress >= 78;
+  const showFeatured = progress >= 50;
   const statusText = progress < 30 ? 'Analisando o seu perfil...' : progress < 60 ? 'Calculando suas metas...' : progress < 90 ? 'Personalizando seus treinos...' : 'Criando seu plano personalizado.';
   return <section className="analyzing-screen view-enter"><div className="analysis-progress"><span className="progress-ring" style={{ '--progress': `${progress * 3.6}deg` } as CSSProperties}>{progress}%</span><strong>{statusText}</strong></div><h1>Analisando seus dados</h1><p>Aguarde enquanto criamos seu plano personalizado</p>{showFeatured ? <div className="featured-analysis"><img src={analysisFeaturedImage} alt="Resultados do programa" /><div className="rating-card"><strong>32,5 mil</strong><span>★★★★★</span><small>Avaliações de 5 estrelas</small></div></div> : <div className="analysis-marquee">{analysisRows.map((row, rowIndex) => <div className={`analysis-row${rowIndex % 2 === 1 ? ' reverse' : ''}`} key={rowIndex}><div className="analysis-row-track" style={{ animationDuration: `${Math.max(30, row.length * 2.6)}s`, animationDelay: `-${rowIndex * 7}s` }}>{[...row, ...row].map((image, index) => <img key={`${image}-${index}`} src={image} alt="" aria-hidden="true" />)}</div></div>)}</div>}</section>;
 }
@@ -826,7 +833,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   };
 
   const selectedPlan = purchasePlans.find((plan) => plan.id === selectedPlanId) ?? purchasePlans[1];
-  const checkoutUrls: Record<string, string> = { trial: '/checkout?plan=trial', '4week': '/checkout?plan=4week', '3month': '/checkout?plan=3month' };
+  const checkoutUrls: Record<string, string> = { trial: 'https://pay.cakto.com.br/37rjezk', '4week': 'https://pay.cakto.com.br/38vhxcv', '3month': 'https://pay.cakto.com.br/dx4zqbv' };
   const goToCheckout = () => { window.location.assign(`${checkoutUrls[selectedPlan.id]}${discount > 0 ? `&discount=${discount}` : ''}`); };
   const images = nowGoalImages[gender];
   const bodyOptions = gender === 'female' ? currentBodyFemale : currentBodyMale;
@@ -835,7 +842,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
   const levelNow = bodyIdx >= 0 ? 4 - bodyIdx : 3;
   const timerMinutes = Math.floor(remaining / 60000);
   const timerSeconds = Math.floor((remaining % 60000) / 1000);
-  const timerMilliseconds = Math.floor(remaining % 1000);
+  const timerMilliseconds = Math.floor(((remaining % 1000) * 1.85) % 1000);
   const activityLabel = activity || 'Levemente ativo';
   const targetLabel = targetWeight ? `${targetWeight} kg` : '66 kg';
 
