@@ -750,19 +750,20 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
 
 
 
-  .profile-summary-screen {
-  padding-bottom: 70px;
-}
+.profile-summary-screen {
+    padding-bottom: 78px !important;
+  }
 
-.profile-summary-screen > .continue-button {
-  position: fixed;
-  right: 16px;
-  bottom: 8px;
-  left: 16px;
-  z-index: 20;
-  width: auto;
-  margin: 0;
-  transform: none;
-}
+  .profile-summary-screen > .continue-button {
+    position: fixed !important;
+    right: 16px !important;
+    bottom: 8px !important;
+    left: 16px !important;
+    z-index: 999 !important;
+    display: block !important;
+    width: calc(100vw - 32px) !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
   
 }
