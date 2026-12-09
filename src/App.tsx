@@ -302,19 +302,19 @@ const successStories: Story[] = [
   {
     before: 'https://dailyyogaappimage.dailyyoga.com/9e/fe/9efe0d4dc17f216c30803685c024c48b.png',
     after: 'https://dailyyogaappimage.dailyyoga.com/19/23/1923c0429172db175f9c5a704ce197b0.png',
-    short: 'Adeus rigidez', date: '16 de out.', user: 'Sarah',
-    long: 'A rigidez matinal nas articulações durava horas. Depois de 1 mês de rotinas na cadeira pela manhã, já estou jardimando sem dor às 9h. As modificações em vídeo para artrite salvam vidas.',
+    short: 'Adeus rigidez', date: '16 de out.', user: 'Brenda',
+    long: 'A rigidez matinal nas articulações durava horas. Depois de 1 mês de rotinas na cadeira pela manhã, já estou jardinando sem dor às 9h. As modificações em vídeo para artrite salvam vidas.',
   },
   {
     before: 'https://video.musclemonster.fit/webfunnel/76/24/762403cc0e1401ea25c97da80b5a3101.webp',
     after: 'https://video.musclemonster.fit/webfunnel/90/0a/900aeb72a005c23f1747581d87934259.webp',
-    short: 'Mágica de energia', date: '30 de nov.', user: 'Emily',
-    long: 'Como cuidadora com agenda cheia, faço sessões de 15 minutos, mas minha postura e resistência melhoraram muito. Agora consigo acompanhar meu marido nas caminhadas – já estamos planejando uma trilha.',
+    short: 'Mágica de energia', date: '30 de nov.', user: 'Tereza',
+    long: 'Como cuidadora com agenda cheia, faço sessões de 15 minutos, e minha postura e resistência melhoraram muito. Agora consigo acompanhar meu marido nas caminhadas – já estamos planejando uma trilha.',
   },
   {
     before: 'https://video.musclemonster.fit/webfunnel/e8/c0/e8c08eab9729dad9a84775b02a23ea1b.webp',
     after: 'https://video.musclemonster.fit/webfunnel/37/c8/37c82406f05915039ffdcc4026eca2bd.webp',
-    short: 'Mais definido, forte e sem dor', date: '1º de dez.', user: 'Tom',
+    short: 'Mais definido, forte e sem dor', date: '1º de dez.', user: 'Júnior',
     long: 'Aos 45 anos, tentar perder gordura e ganhar músculos sempre vinha com dores na lombar. Depois de 3 semanas nesse programa, eliminei a gordura teimosa, minha força está subindo e a dor nas costas sumiu completamente.',
   },
 ];
