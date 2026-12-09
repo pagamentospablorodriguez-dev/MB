@@ -852,7 +852,7 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
 
     <div className="purchase-offer" ref={offer}>
       {revealed && <div className="purchase-coupon-banner">
-        <div className="purchase-coupon-off"><strong>80%<small>off</small></strong><span>esperando por você!</span></div>
+        <div className="purchase-coupon-off"><strong>80%<small> off</small></strong><span>esperando por você!</span></div>
         <span className="purchase-coupon-separator" aria-hidden="true" />
         <div className="purchase-coupon-timer"><small>Esta oferta termina em</small><span className="purchase-timer-box">{padTwo(timerMinutes)}<i>:</i>{padTwo(timerSeconds)}<i>:</i>{padThree(timerMilliseconds)}</span></div>
       </div>}
