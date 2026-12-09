@@ -641,3 +641,59 @@ h1 { margin: 0; color: #17223e; font-size: clamp(26px,3vw,31px); font-weight: 70
   .purchase-compare-arrow { width: 56px; height: 56px; }
   .purchase-coupon-banner { gap: 10px; padding: 12px 14px; }
 }
+
+
+/* Ajustes solicitados */
+.purchase-sku-item:not(.selected) { opacity: .52; }
+.purchase-main-cta, .purchase-cta { animation: cta-pulse 1.8s ease-in-out infinite; }
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 8px 18px rgba(255,107,53,.30); }
+  50% { box-shadow: 0 0 0 10px rgba(255,107,53,0), 0 11px 25px rgba(255,107,53,.55); }
+}
+@media (max-width: 560px) {
+  .feature-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'image' 'text';
+    flex: 0 0 auto;
+    gap: 7px;
+    width: calc(100vw - 32px);
+    padding: 12px 0 4px;
+  }
+  .feature-copy { display: contents; }
+  .feature-copy h1 { grid-area: title; margin: 0; }
+  .feature-copy p { grid-area: text; margin: 4px 0 0; }
+  .feature-image { grid-area: image; width: min(285px,75vw); height: min(285px,34vh); margin: 0 auto; }
+  .proof-layout { padding-top: 10px; }
+  .proof-layout .feature-image { height: min(280px,33vh); }
+  .tried-layout { padding-top: 10px; }
+  .tried-layout .benefit-list { grid-area: text; margin-top: 5px; font-size: 13px; line-height: 1.4; }
+  .tried-layout .feature-image { height: min(250px,29vh); }
+  .intro-screen .feature-layout { padding-top: 10px; }
+  .intro-screen .intro-image { height: min(275px,32vh); }
+  .measure-bottom-button .continue-button { margin-top: 14px; }
+  .event-date-screen > .continue-button { margin-top: 30px; }
+  .plan-screen { padding-top: 12px; }
+  .plan-layout { flex: 0 0 auto; padding-top: 4px; padding-bottom: 8px; }
+  .app-promo-screen { padding-top: 10px; }
+  .app-promo-layout { flex: 0 0 auto; padding-top: 10px; padding-bottom: 8px; }
+  .plan-ready-screen { padding-top: 10px; }
+  .plan-ready-body { flex: 0 0 auto; gap: 10px; }
+  .body-figure .zone-glow.female-glutes-shift { transform: translateX(-10px); }
+  .body-figure .zone-glow.female-glutes-shift.active { transform: translateX(-10px) scale(1.06); }
+}
+
+
+/* Colagem vertical em três colunas para a tela de análise */
+.analysis-marquee { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 430px; }
+.analysis-row { height: 100%; }
+.analysis-row-track { flex-direction: column; width: 100%; animation-name: analysis-slide-vertical; }
+.analysis-row-track img { width: 100%; height: 270px; flex: 0 0 270px; margin: 0 0 10px; object-fit: cover; }
+@keyframes analysis-slide-vertical { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (max-width: 560px) {
+  .analysis-marquee { height: 330px; gap: 7px; }
+  .analysis-row-track img { height: 230px; flex-basis: 230px; margin-bottom: 7px; border-radius: 10px; }
+  .tried-layout { grid-template-areas: 'title' 'image' 'desc' 'list'; }
+  .tried-layout .feature-copy p { grid-area: desc; }
+  .tried-layout .benefit-list { grid-area: list; }
+}
