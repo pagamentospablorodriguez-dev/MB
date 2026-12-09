@@ -327,15 +327,15 @@ const faqItems = [
 
 const lovePlanReviews = [
   {
-    avatar: reviewAvatar1, nick: 'kicsicirpi',
+    avatar: reviewAvatar1, nick: 'biacarvalho',
     text: 'Já tentei incontáveis programas de treino, mas nenhum deixou se exercitar tão fácil e prazeroso. As rotinas na cadeira são tão bem feitas – desafiadoras, mas nunca dolorosas. Minhas articulações agradecem todos os dias!',
   },
   {
-    avatar: reviewAvatar2, nick: 'kimmi',
+    avatar: reviewAvatar2, nick: 'elza.martins',
     text: 'Aos 68 anos, a maioria dos apps de fitness vai rápida demais. O seu me deixa controlar o ritmo e ainda me sentir realizado. As rotinas de cardio sentado me devolveram a energia – viciada.',
   },
   {
-    avatar: reviewAvatar1, nick: 'stella',
+    avatar: reviewAvatar1, nick: 'marciacosta',
     text: 'As rotinas de 10 minutos pela manhã transformaram meus dias. Chega de "esperar o corpo aquecer" – começo cada manhã leve e pronta.',
   },
 ];
