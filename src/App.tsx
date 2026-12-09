@@ -277,10 +277,10 @@ const nowGoalImages: Record<Gender, { now: string; goal: string; fatGoal: string
 
 const appSliderImages = [
   '/1app.png',
-  'https://video.musclemonster.fit/webfunnel/d9/63/d963927efe4aee57bb15018aefbf1689.webp',
-  'https://video.musclemonster.fit/webfunnel/a4/45/a445eb82be14711611c499ecd274ca3e.webp',
-  'https://video.musclemonster.fit/webfunnel/00/8f/008f182c7b9d27e7a0ebcb710a2cc038.webp',
-  'https://video.musclemonster.fit/webfunnel/21/b9/21b9186b9af5c61d0c211f857072cc49.png',
+  '/2app.png',
+  '/3app.png',
+  '/4app.png',
+  '/5app.png',
 ];
 
 // Todas as imagens do quiz passando na tela "Analisando seus dados"
