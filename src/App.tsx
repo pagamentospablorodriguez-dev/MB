@@ -332,7 +332,7 @@ const lovePlanReviews = [
   },
   {
     avatar: reviewAvatar2, nick: 'elza.martins',
-    text: 'Aos 68 anos, a maioria dos apps de fitness vai rápida demais. O seu me deixa controlar o ritmo e ainda me sentir realizado. As rotinas de cardio sentado me devolveram a energia – viciada.',
+    text: 'Aos 68 anos, a maioria dos apps de fitness vai rápido demais. O de vocês me deixa controlar o ritmo e ainda me sentir realizada. As rotinas de cardio sentado me devolveram a energia – viciada.',
   },
   {
     avatar: reviewAvatar1, nick: 'marciacosta',
