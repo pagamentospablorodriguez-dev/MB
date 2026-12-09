@@ -830,7 +830,11 @@ function PurchaseScreen({ gender, activity, targetWeight, currentBody }: { gende
 
   const selectedPlan = purchasePlans.find((plan) => plan.id === selectedPlanId) ?? purchasePlans[1];
   const checkoutUrls: Record<string, string> = { trial: 'https://pay.cakto.com.br/37rjezk', '4week': 'https://pay.cakto.com.br/38vhxcv', '3month': 'https://pay.cakto.com.br/dx4zqbv' };
-  const goToCheckout = () => { window.location.assign(`${checkoutUrls[selectedPlan.id]}${discount > 0 ? `&discount=${discount}` : ''}`); };
+  
+  const goToCheckout = () => {
+  window.location.assign(checkoutUrls[selectedPlan.id]);
+};
+  
   const images = nowGoalImages[gender];
   const bodyOptions = gender === 'female' ? currentBodyFemale : currentBodyMale;
   const bodyIdx = bodyOptions.findIndex((option) => option.label === currentBody);
