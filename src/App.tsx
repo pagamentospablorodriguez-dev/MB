@@ -1,3 +1,7 @@
+// Bune
+// Wehlc melan avage Bune tasa
+
+
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Armchair, ArrowLeft, Check, CircleHelp, Globe2, Menu, X } from 'lucide-react';
 
